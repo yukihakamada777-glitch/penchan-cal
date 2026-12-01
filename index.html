@@ -308,6 +308,13 @@
   .wx-h.now { box-shadow: none; background: #2b3345; }
   .cell.dragging { box-shadow: none !important; background: rgba(233,30,99,.24) !important; }
   .tab.active, .sw-ind { box-shadow: none; }
+
+  /* ===== 囲みを減らす（2026/12/01）：天気の行・豆知識・天気タブの中の小さな欄は背景なし、余白だけで区切る ===== */
+  .weather-bar { background: transparent !important; padding: 2px 2px 10px; border-radius: 0; }
+  .tips { background: transparent !important; padding: 10px 2px 0; }
+  .wx-meta div { background: transparent; padding: 6px 2px; }
+  .wx-h { background: transparent; }
+  .wx-h.now { background: rgba(255,255,255,.08); }
 </style>
 </head>
 <body>
@@ -787,7 +794,7 @@
 
   const seasonIcons = ['','🎍','❄️','🎎','🌸','🎏','☔','🌻','🎆','🌕','🎃','🍁','🎄'];
   function loadMonth(force) {
-    document.getElementById('monthLabel').textContent = '🐧 ' + curYear + '年' + curMonth + '月';
+    document.getElementById('monthLabel').textContent = '🐧 ' + curYear + '年' + curMonth + '月 ' + (seasonIcons[curMonth] || '');
     const key = ymKey(curYear, curMonth);
     renderGrid();
     if (!force && monthCache[key]) { renderDayEvents(); return; }
