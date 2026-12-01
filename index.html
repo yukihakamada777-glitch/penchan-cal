@@ -115,8 +115,8 @@
   @keyframes waddle { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #333c4f; color: #fff; padding: 10px 16px; border-radius: 99px; font-size: 14px; z-index: 100; opacity: 0; transition: opacity .22s; pointer-events: none; }
   .toast.show { opacity: 1; }
-  .confetti { position: fixed; top: -12px; width: 8px; height: 12px; border-radius: 2px; z-index: 99; pointer-events: none; animation: fall 2.6s linear forwards; }
-  .emoji-drop { position: fixed; top: -24px; font-size: 20px; z-index: 99; pointer-events: none; animation: fall 2.8s linear forwards; }
+  .confetti { position: fixed; top: -24px; width: 8px; height: 12px; border-radius: 2px; z-index: 99; pointer-events: none; animation: fall 2.6s linear both; }
+  .emoji-drop { position: fixed; top: -48px; font-size: 20px; line-height: 1; z-index: 99; pointer-events: none; animation: fall 2.8s linear both; }
   @keyframes fall { to { transform: translateY(105vh) rotate(540deg); opacity: 0; } }
   .owner-btns { display: flex; gap: 6px; margin-bottom: 10px; }
   .owner-btn { flex: 1; padding: 9px 4px; border-radius: 10px; border: none; background: #131824; color: #b7c0d0; font-size: 14px; font-weight: 700; cursor: pointer; text-align: center; }
