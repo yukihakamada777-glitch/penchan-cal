@@ -1665,7 +1665,26 @@
   // 1. 東京の天気（今日から1週間分、選んだ日の予定一覧の上に1行表示）
   // ============================================================
   var weatherCache = null; // { at, days: { 'YYYY-MM-DD': { text, icon, max, min, pop } } }
-  var WEATHER_KEY = 'penchan_weather_v2';
+  var WEATHER_KEY = 'penchan_weather_v3';
+  function jmaCodeText(code) {
+    const s = String(code || '');
+    if (s === '100') return '晴れ';
+    if (/^(101|110|111)$/.test(s)) return '晴れ時々くもり';
+    if (/^(102|103|106|107|112|113|114|118|119)$/.test(s)) return '晴れ一時雨';
+    if (/^(104|105|115|116|117)$/.test(s)) return '晴れ一時雪';
+    if (s === '200') return 'くもり';
+    if (/^(201|210|211)$/.test(s)) return 'くもり時々晴れ';
+    if (/^(202|203|206|207|212|213|214|218|219)$/.test(s)) return 'くもり一時雨';
+    if (/^(204|205|215|216|217)$/.test(s)) return 'くもり一時雪';
+    if (/^(301|311)$/.test(s)) return '雨時々晴れ';
+    if (/^(302|313)$/.test(s)) return '雨時々くもり';
+    if (/^(303|314)$/.test(s)) return '雨時々雪';
+    if (s[0] === '1') return '晴れ';
+    if (s[0] === '2') return 'くもり';
+    if (s[0] === '3') return '雨';
+    if (s[0] === '4') return '雪';
+    return 'くもり';
+  }
   function wIcon(t, c) {
     if (/雪|みぞれ/.test(t) || (c >= 71 && c <= 77) || c === 85 || c === 86) return '⛄';
     if (/雷/.test(t) || c >= 95) return '⛈️';
@@ -1750,16 +1769,50 @@
           });
           Object.keys(byDay).forEach(ds => { ensure(ds).pop = byDay[ds]; });
         }
+        const a2 = ts[2] && ts[2].areas && (ts[2].areas.find(a => a.area && a.area.code === '44132') || ts[2].areas[0]);
+        if (a2 && Array.isArray(a2.temps) && Array.isArray(ts[2].timeDefines)) {
+          const tByDay = {};
+          ts[2].timeDefines.forEach((td2, i) => {
+            const ds = String(td2).slice(0, 10);
+            if (a2.temps[i] !== '' && a2.temps[i] != null) {
+              const n = Number(a2.temps[i]);
+              if (!isNaN(n)) (tByDay[ds] = tByDay[ds] || []).push(n);
+            }
+          });
+          Object.keys(tByDay).forEach(ds => {
+            const arr = tByDay[ds];
+            const mx = Math.max.apply(null, arr), mn = Math.min.apply(null, arr);
+            const it = ensure(ds);
+            if (it.max == null) it.max = mx;
+            if (it.min == null && arr.length >= 2 && mn < mx) it.min = mn;
+          });
+        }
       }
       if (jma[1] && Array.isArray(jma[1].timeSeries)) {
         const w0 = jma[1].timeSeries[0];
         const wa = w0 && w0.areas && (w0.areas.find(a => a.area && a.area.code === '130010') || w0.areas[0]);
-        if (wa && Array.isArray(wa.pops) && Array.isArray(w0.timeDefines)) {
+        if (wa && Array.isArray(w0.timeDefines)) {
           w0.timeDefines.forEach((tdw, i) => {
             const ds = String(tdw).slice(0, 10);
-            if (wa.pops[i] !== '' && wa.pops[i] != null && days[ds] && days[ds].pop == null) {
+            const it = ensure(ds);
+            if (!it.text && wa.weatherCodes && wa.weatherCodes[i]) it.text = jmaCodeText(wa.weatherCodes[i]);
+            if (it.pop == null && wa.pops && wa.pops[i] !== '' && wa.pops[i] != null) {
               const n = Number(wa.pops[i]);
-              if (!isNaN(n)) days[ds].pop = n;
+              if (!isNaN(n)) it.pop = n;
+            }
+          });
+        }
+        const w1 = jma[1].timeSeries[1];
+        const wt = w1 && w1.areas && (w1.areas.find(a => a.area && a.area.code === '44132') || w1.areas[0]);
+        if (wt && Array.isArray(w1.timeDefines)) {
+          w1.timeDefines.forEach((tdt, i) => {
+            const ds = String(tdt).slice(0, 10);
+            const it = ensure(ds);
+            if (it.max == null && wt.tempsMax && wt.tempsMax[i] !== '' && wt.tempsMax[i] != null) {
+              const n = Number(wt.tempsMax[i]); if (!isNaN(n)) it.max = n;
+            }
+            if (it.min == null && wt.tempsMin && wt.tempsMin[i] !== '' && wt.tempsMin[i] != null) {
+              const n = Number(wt.tempsMin[i]); if (!isNaN(n)) it.min = n;
             }
           });
         }
