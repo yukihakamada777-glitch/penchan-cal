@@ -670,7 +670,8 @@
   function rank(e){ return e.kind==='holiday' ? 0 : (e.kind==='penguin' ? 1 : (e.allDay ? 2 : 3)); }
   function dayEvents(ds){
     const p = ds.split('-');
-    return (monthCache[ymKey(Number(p[0]), Number(p[1]))] || []).filter(e => e.date === ds)
+    const arr = monthCache[ymKey(Number(p[0]), Number(p[1]))];
+    return (Array.isArray(arr) ? arr : []).filter(e => e.date === ds)
       .sort((a,b) => rank(a)-rank(b) || (a.startTime||'').localeCompare(b.startTime||''));
   }
   function snapshot(){ return JSON.parse(JSON.stringify(monthCache)); }
@@ -683,7 +684,8 @@
     if (!force && monthCache[key]) { renderDayEvents(); return; }
     if (monthCache[key]) renderDayEvents(); else document.getElementById('grid').classList.add('loading');
     google.script.run.withSuccessHandler(evs => {
-      monthCache[key] = evs || [];
+      if (Array.isArray(evs)) monthCache[key] = evs;
+      else if (!Array.isArray(monthCache[key])) monthCache[key] = [];
       lastFetchAt = Date.now(); saveCache();
       document.getElementById('grid').classList.remove('loading');
       renderGrid(); renderDayEvents(); maybeTodayPenguin();
@@ -1599,10 +1601,10 @@
     view.addEventListener('touchcancel', end, { passive: true });
   })();
   // ============================================================
-  // 1. 今日の東京の天気（カレンダーで今日を選んでいるときに1行表示）
+  // 1. 東京の天気（今日から1週間分、選んだ日の予定一覧の上に1行表示）
   // ============================================================
-  let weatherCache = null;
-  const WEATHER_KEY = 'penchan_weather_v1';
+  let weatherCache = null; // { at, days: { 'YYYY-MM-DD': { text, icon, max, min, pop } } }
+  const WEATHER_KEY = 'penchan_weather_v2';
   function wIcon(t, c) {
     if (/雪|みぞれ/.test(t) || (c >= 71 && c <= 77) || c === 85 || c === 86) return '⛄';
     if (/雷/.test(t) || c >= 95) return '⛈️';
@@ -1615,6 +1617,7 @@
     if (c === 0) return '晴れ';
     if (c === 1 || c === 2) return '晴れ時々くもり';
     if (c === 3) return 'くもり';
+    if (c === 45 || c === 48) return '霧';
     if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return '雨';
     if ((c >= 71 && c <= 77) || c === 85 || c === 86) return '雪';
     if (c >= 95) return '雷雨';
@@ -1623,8 +1626,8 @@
   function renderWeatherBar() {
     const bar = document.getElementById('weatherBar');
     if (!bar) return;
-    if (selectedDate !== fmtDate(today) || !weatherCache) { bar.classList.remove('show'); return; }
-    const w = weatherCache;
+    const w = weatherCache && weatherCache.days && weatherCache.days[selectedDate];
+    if (!w) { bar.classList.remove('show'); return; }
     const temp = (w.max != null && w.min != null) ? (w.max + '℃ / ' + w.min + '℃') : (w.max != null ? w.max + '℃' : '');
     const pop = w.pop != null ? ('☔' + w.pop + '%') : '';
     bar.innerHTML = '<div class="weather-main"><span>' + w.icon + '</span><span>東京 ' + esc(w.text) + '</span></div>' +
@@ -1636,34 +1639,71 @@
     if (!force) {
       try {
         const c = JSON.parse(localStorage.getItem(WEATHER_KEY) || 'null');
-        if (c && c.date === td && Date.now() - c.at < 15 * 60 * 1000) { weatherCache = c; renderWeatherBar(); return; }
+        if (c && c.days && c.days[td] && Date.now() - c.at < 15 * 60 * 1000) { weatherCache = c; renderWeatherBar(); return; }
       } catch (e) {}
     }
     const pJma = fetch('https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json').then(r => r.ok ? r.json() : null).catch(() => null);
-    const pOm = fetch('https://api.open-meteo.com/v1/forecast?latitude=35.6415&longitude=139.6982&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=1').then(r => r.ok ? r.json() : null).catch(() => null);
+    const pOm = fetch('https://api.open-meteo.com/v1/forecast?latitude=35.6415&longitude=139.6982&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=7').then(r => r.ok ? r.json() : null).catch(() => null);
     Promise.all([pJma, pOm]).then(([jma, om]) => {
-      let text = '', pop = null, max = null, min = null, omCode = null;
+      const days = {};
+      const ensure = ds => { if (!days[ds]) days[ds] = { text: '', icon: '', max: null, min: null, pop: null, code: null }; return days[ds]; };
+      // 1. Open-Meteo 7日分（目黒区：気温・降水確率・天気コードの土台）
+      if (om && om.daily && Array.isArray(om.daily.time)) {
+        const d = om.daily;
+        d.time.forEach((ds, i) => {
+          const item = ensure(ds);
+          if (d.weather_code && d.weather_code[i] != null) item.code = Number(d.weather_code[i]);
+          if (d.temperature_2m_max && d.temperature_2m_max[i] != null) item.max = Math.round(Number(d.temperature_2m_max[i]));
+          if (d.temperature_2m_min && d.temperature_2m_min[i] != null) item.min = Math.round(Number(d.temperature_2m_min[i]));
+          if (d.precipitation_probability_max && d.precipitation_probability_max[i] != null) item.pop = Math.round(Number(d.precipitation_probability_max[i]));
+        });
+      }
+      // 2. 気象庁JSON（直近3日の詳しい日本語天気・降水確率＋週間予報の降水確率で上書き）
       if (jma && jma[0] && Array.isArray(jma[0].timeSeries)) {
         const ts = jma[0].timeSeries;
         const a0 = ts[0] && ts[0].areas && (ts[0].areas.find(a => a.area && a.area.code === '130010') || ts[0].areas[0]);
-        if (a0 && a0.weathers && a0.weathers[0]) text = a0.weathers[0].replace(/　+/g, ' ').replace(/\s+/g, ' ').trim();
+        if (a0 && Array.isArray(a0.weathers) && Array.isArray(ts[0].timeDefines)) {
+          ts[0].timeDefines.forEach((td0, i) => {
+            const ds = String(td0).slice(0, 10);
+            if (a0.weathers[i]) ensure(ds).text = a0.weathers[i].replace(/　+/g, ' ').replace(/\s+/g, ' ').trim();
+          });
+        }
         const a1 = ts[1] && ts[1].areas && (ts[1].areas.find(a => a.area && a.area.code === '130010') || ts[1].areas[0]);
         if (a1 && Array.isArray(a1.pops) && Array.isArray(ts[1].timeDefines)) {
-          const ps = [];
-          ts[1].timeDefines.forEach((d, i) => { if (String(d).indexOf(td) === 0 && a1.pops[i] !== '' && a1.pops[i] != null) ps.push(Number(a1.pops[i])); });
-          if (ps.length) pop = Math.max.apply(null, ps);
+          const byDay = {};
+          ts[1].timeDefines.forEach((td1, i) => {
+            const ds = String(td1).slice(0, 10);
+            if (a1.pops[i] !== '' && a1.pops[i] != null) {
+              const n = Number(a1.pops[i]);
+              if (!isNaN(n)) byDay[ds] = byDay[ds] == null ? n : Math.max(byDay[ds], n);
+            }
+          });
+          Object.keys(byDay).forEach(ds => { ensure(ds).pop = byDay[ds]; });
         }
       }
-      if (om && om.daily) {
-        const d = om.daily;
-        if (d.weather_code && d.weather_code[0] != null) omCode = Number(d.weather_code[0]);
-        if (d.temperature_2m_max && d.temperature_2m_max[0] != null) max = Math.round(Number(d.temperature_2m_max[0]));
-        if (d.temperature_2m_min && d.temperature_2m_min[0] != null) min = Math.round(Number(d.temperature_2m_min[0]));
-        if (pop == null && d.precipitation_probability_max && d.precipitation_probability_max[0] != null) pop = Math.round(Number(d.precipitation_probability_max[0]));
+      if (jma && jma[1] && Array.isArray(jma[1].timeSeries)) {
+        const w0 = jma[1].timeSeries[0];
+        const wa = w0 && w0.areas && (w0.areas.find(a => a.area && a.area.code === '130010') || w0.areas[0]);
+        if (wa && Array.isArray(wa.pops) && Array.isArray(w0.timeDefines)) {
+          w0.timeDefines.forEach((tdw, i) => {
+            const ds = String(tdw).slice(0, 10);
+            if (wa.pops[i] !== '' && wa.pops[i] != null && days[ds] && days[ds].pop == null) {
+              const n = Number(wa.pops[i]);
+              if (!isNaN(n)) days[ds].pop = n;
+            }
+          });
+        }
       }
-      if (!text && omCode != null) text = wmoText(omCode);
-      if (!text && max == null) return;
-      weatherCache = { date: td, at: Date.now(), text: text || 'くもり', icon: wIcon(text, omCode), max: max, min: min, pop: pop };
+      const keys = Object.keys(days);
+      if (!keys.length) return;
+      keys.forEach(ds => {
+        const item = days[ds];
+        if (!item.text && item.code != null) item.text = wmoText(item.code);
+        item.text = item.text || 'くもり';
+        item.icon = wIcon(item.text, item.code);
+        delete item.code;
+      });
+      weatherCache = { at: Date.now(), days: days };
       try { localStorage.setItem(WEATHER_KEY, JSON.stringify(weatherCache)); } catch (e) {}
       renderWeatherBar();
     });
@@ -1746,7 +1786,8 @@
     if (!q) { box.innerHTML = '<div class="empty">キーワードを入れると予定とタスクを探すペン</div>'; return; }
     const seen = {}, evHits = [];
     Object.keys(monthCache).forEach(k => {
-      (monthCache[k] || []).forEach(e => {
+      if (!Array.isArray(monthCache[k])) return;
+      monthCache[k].forEach(e => {
         if (e.kind !== 'event') return;
         if ((e.title || '').toLowerCase().indexOf(q) < 0) return;
         const key = (e.id || '') + '|' + (e.startDate || e.date);
