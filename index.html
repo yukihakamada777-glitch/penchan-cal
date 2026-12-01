@@ -105,6 +105,27 @@
   .modal-actions button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; }
   .btn-cancel { background: #2b3345; color: #fff; }
   .btn-save { background: #1e88e5; color: #fff; }
+  /* タスクボード（2026/12/01） */
+  .tabs { display: flex; gap: 6px; padding: 6px 12px; background: #121722; }
+  .tab { flex: 1; padding: 7px 0; border: none; border-radius: 10px; background: rgba(255,255,255,.06); color: #9aa6b8; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .tab.active { background: #1e88e5; color: #fff; }
+  body.tasks-mode .dow, body.tasks-mode #grid, body.tasks-mode .panel, body.tasks-mode .nav { display: none; }
+  #taskView { display: none; padding: 12px 12px 40px; }
+  body.tasks-mode #taskView { display: block; }
+  .task-add { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .task-add input { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #2b3345; background: #0f1218; color: #fff; font-size: 16px; }
+  .task-owner { margin-bottom: 14px; }
+  .task-item { display: flex; align-items: center; gap: 10px; background: #1a2030; padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; border-left: 4px solid #8e24aa; }
+  .task-item.yuki { border-left-color: #1e88e5; }
+  .task-item.miki { border-left-color: #e91e63; }
+  .task-check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #5b6680; flex: none; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; background: transparent; padding: 0; }
+  .task-item.done { opacity: .7; }
+  .task-item.done .task-check { background: #43a047; border-color: #43a047; }
+  .task-item.done .task-title { text-decoration: line-through; color: #77819a; }
+  .task-body { flex: 1; min-width: 0; }
+  .task-title { font-size: 14px; word-break: break-all; }
+  .task-meta { font-size: 10px; color: #9aa6b8; margin-top: 2px; }
+  .task-done-toggle { width: 100%; background: none; border: none; color: #9aa6b8; font-size: 12px; padding: 10px 0 8px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -117,6 +138,10 @@
     <button onclick="moveMonth(1)">▶</button>
   </div>
 </header>
+<div class="tabs">
+  <button class="tab active" id="tabCal" onclick="switchTab('cal')">📅 カレンダー</button>
+  <button class="tab" id="tabTask" onclick="switchTab('task')">✅ タスク</button>
+</div>
 <div class="dow"><div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div></div>
 <div class="grid" id="grid"></div>
 </div>
@@ -127,6 +152,18 @@
     <button class="add-btn" onclick="openModal()" aria-label="予定を追加">＋</button>
   </div>
   <div id="eventList"><div class="empty"><span class="waddle">🐧</span> 読み込み中ペン…</div></div>
+</div>
+<div id="taskView">
+  <div class="task-add">
+    <input type="text" id="tTitle" placeholder="やること（例：牛乳を買う）" enterkeyhint="done" maxlength="100">
+    <button class="add-btn" onclick="addTask()" aria-label="タスクを追加">＋</button>
+  </div>
+  <div class="owner-btns task-owner">
+    <div class="owner-btn active both" id="to-both" onclick="setTaskOwner('both')">ふたり</div>
+    <div class="owner-btn yuki" id="to-yuki" onclick="setTaskOwner('yuki')">ゆうき</div>
+    <div class="owner-btn miki" id="to-miki" onclick="setTaskOwner('miki')">みき</div>
+  </div>
+  <div id="taskList"><div class="empty"><span class="waddle">🐧</span> 読み込み中ペン…</div></div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="confirm-bg" id="confirmBg" onclick="if(event.target===this)closeConfirm()">
@@ -944,6 +981,91 @@
     if (API_KEY && Date.now() - lastFetchAt > 30000) { lastFetchAt = Date.now(); prefetchYear(); }
   });
   loadMonth(true);
+  // ============================================================
+  // タスクボード（ふたりのToDo）2026/12/01
+  // ============================================================
+  let curTab = 'cal', taskOwner = 'both', tasks = [], showDone = false;
+  const TASK_CACHE = 'penchan_tasks_v1';
+  const OWNER_LABEL = { yuki: 'ゆうき', miki: 'みき', both: 'ふたり' };
+  function switchTab(t) {
+    curTab = t;
+    document.body.classList.toggle('tasks-mode', t === 'task');
+    document.getElementById('tabCal').classList.toggle('active', t === 'cal');
+    document.getElementById('tabTask').classList.toggle('active', t === 'task');
+    try { localStorage.setItem('penchan_tab', t); } catch (e) {}
+    if (t === 'task') { document.getElementById('monthLabel').textContent = '🐧 ふたりのタスク'; loadTasks(); }
+    else { loadMonth(); }
+  }
+  function setTaskOwner(o) {
+    taskOwner = o;
+    ['both','yuki','miki'].forEach(k => document.getElementById('to-' + k).classList.toggle('active', k === o));
+  }
+  function taskApi(body) {
+    if (!API_KEY) return Promise.reject(new Error('nokey'));
+    return fetch(GAS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(Object.assign({ k: API_KEY }, body)) })
+      .then(r => r.json()).then(d => { if (d && d.error === 'unauthorized') throw new Error('unauthorized'); return d; });
+  }
+  function loadTasks() {
+    const el = document.getElementById('taskList');
+    if (!API_KEY) { el.innerHTML = '<div class="empty">LINEで「カレンダー」と送ってほしいペン。</div>'; return; }
+    try { const c = JSON.parse(localStorage.getItem(TASK_CACHE) || 'null'); if (Array.isArray(c)) { tasks = c; renderTasks(); } } catch (e) {}
+    fetch(GAS_API + '?api=tasks&k=' + encodeURIComponent(API_KEY))
+      .then(r => r.json())
+      .then(d => { if (d && d.error) { el.innerHTML = '<div class="empty">LINEで「カレンダー」と送ってほしいペン。</div>'; return; } setTasks(d.tasks); })
+      .catch(() => { toast('タスクを読み込めなかったペン…'); });
+  }
+  function setTasks(list) {
+    tasks = Array.isArray(list) ? list : [];
+    try { localStorage.setItem(TASK_CACHE, JSON.stringify(tasks)); } catch (e) {}
+    renderTasks();
+  }
+  function taskHtml(t) {
+    const o = OWNER_LABEL[t.owner] ? t.owner : 'both';
+    return '<div class="task-item ' + o + (t.done ? ' done' : '') + '">' +
+      '<button class="task-check" onclick="toggleTask(\'' + t.id + '\')" aria-label="完了">' + (t.done ? '✓' : '') + '</button>' +
+      '<div class="task-body"><div class="task-title">' + esc(t.title) + '</div><div class="task-meta">' + OWNER_LABEL[o] + '</div></div>' +
+      '<button class="del-btn" onclick="delTask(\'' + t.id + '\')" aria-label="削除">🗑</button></div>';
+  }
+  function renderTasks() {
+    const el = document.getElementById('taskList');
+    const open = tasks.filter(t => !t.done).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const done = tasks.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+    let html = open.length ? open.map(taskHtml).join('') : '<div class="empty">やることは全部終わったペン🎉</div>';
+    if (done.length) {
+      html += '<button class="task-done-toggle" onclick="showDone=!showDone;renderTasks()">完了済み（' + done.length + '） ' + (showDone ? '▲' : '▼') + '</button>';
+      if (showDone) html += done.map(taskHtml).join('');
+    }
+    el.innerHTML = html;
+  }
+  function addTask() {
+    const inp = document.getElementById('tTitle');
+    const title = inp.value.trim();
+    if (!title) { toast('やることを書いてほしいペン'); return; }
+    inp.value = '';
+    const tmp = { id: 'tmp' + Date.now(), title: title, owner: taskOwner, done: false, createdAt: Date.now(), doneAt: 0 };
+    tasks.unshift(tmp); renderTasks();
+    taskApi({ api: 'task_save', title: title, owner: taskOwner })
+      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); toast('タスクを追加したペン'); })
+      .catch(() => { tasks = tasks.filter(t => t.id !== tmp.id); renderTasks(); inp.value = title; toast('追加できなかったペン…'); });
+  }
+  function toggleTask(id) {
+    const t = tasks.find(x => x.id === id); if (!t || id.indexOf('tmp') === 0) return;
+    const next = !t.done; t.done = next; t.doneAt = next ? Date.now() : 0; renderTasks();
+    taskApi({ api: 'task_save', id: id, done: next })
+      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); if (next) toast('おつかれさまペン🐧'); })
+      .catch(() => { t.done = !next; renderTasks(); toast('保存できなかったペン…'); });
+  }
+  function delTask(id) {
+    const t = tasks.find(x => x.id === id); if (!t || id.indexOf('tmp') === 0) return;
+    openConfirm('「' + t.title + '」を消すペン？', () => {
+      const keep = tasks; tasks = tasks.filter(x => x.id !== id); renderTasks();
+      taskApi({ api: 'task_delete', id: id })
+        .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); toast('消したペン'); })
+        .catch(() => { tasks = keep; renderTasks(); toast('消せなかったペン…'); });
+    });
+  }
+  document.getElementById('tTitle').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTask(); } });
+  try { if (localStorage.getItem('penchan_tab') === 'task') switchTab('task'); } catch (e) {}
 </script>
 </body>
 </html>
