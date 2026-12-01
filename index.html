@@ -61,6 +61,7 @@
   .cell.selected { background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.82); }
   .cell.dragging { background: #2c2148 !important; box-shadow: inset 0 0 0 2px #e91e63 !important; }
   .day-num { font-size: 12px; text-align: center; width: 22px; height: 22px; line-height: 22px; margin: 0 auto 2px; border-radius: 50%; }
+  .cell-weather { position: absolute; top: 4px; right: 2px; font-size: 10px; line-height: 1; pointer-events: none; }
   .cell.sun .day-num, .cell.hol .day-num { color: #ff7b7b; }
   .cell.sat .day-num { color: #6bc5ff; }
   .cell.today .day-num { background: #fff; color: #131824; font-weight: 800; }
@@ -119,7 +120,11 @@
   .modal-bg.open { display: flex; }
   .modal { background: #171c28; width: 100%; max-width: 480px; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border-radius: 18px 18px 0 0; padding: 18px; animation: up .18s ease-out; }
   @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
-  .modal h2 { margin: 0 0 12px; font-size: 16px; }
+  .modal h2 { margin: 0; font-size: 16px; }
+  .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .modal-x { width: 32px; height: 32px; border-radius: 50%; border: none; background: rgba(255,255,255,.12); color: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+  .modal-x:active { background: rgba(255,255,255,.25); }
+  .modal-x svg { width: 17px; height: 17px; display: block; }
   .field { margin-bottom: 10px; }
   .field label { display: block; font-size: 12px; color: #9aa6b8; margin-bottom: 4px; }
   .field input[type="text"], .field input[type="date"], .field input[type="time"] { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #2b3345; background: #0f1218; color: #fff; font-size: 16px; }
@@ -132,11 +137,10 @@
   .mini-opt select { padding: 4px 8px; border-radius: 6px; border: 1px solid #2b3345; background: #0f1218; color: #eef1f6; font-size: 12px; }
   .row { display: flex; gap: 8px; }
   .row .field { flex: 1; }
-  .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
-  .modal-actions button { height: 44px; padding: 0; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
-  .modal-actions .btn-cancel { flex: 0 0 64px; }
-  .modal-actions .btn-save { flex: 1; }
-  .modal-actions button svg { width: 22px; height: 22px; display: block; }
+  .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+  .modal-actions .btn-save { flex: none; width: 46px; height: 46px; padding: 0; border-radius: 50%; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.35); }
+  .modal-actions .btn-save:active { background: #dce3ee; }
+  .modal-actions button svg { width: 21px; height: 21px; display: block; }
   .btn-cancel { background: rgba(255,255,255,.14); color: #fff; }
   .btn-save { background: #fff; color: #131824; }
   /* タスクボード（2026/12/01 改） */
@@ -311,7 +315,10 @@
 <div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <div class="panel-handle"></div>
-    <h2 id="modalTitle">🐧 予定を追加</h2>
+    <div class="modal-head">
+      <h2 id="modalTitle">🐧 予定を追加</h2>
+      <button type="button" class="modal-x" onclick="closeModal()" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
     <div class="seg" id="mOwnerSeg">
       <button type="button" class="active both" id="ob-both" onclick="setOwner('both')">ふたり</button>
       <button type="button" class="yuki" id="ob-yuki" onclick="setOwner('yuki')">ゆうき</button>
@@ -357,15 +364,17 @@
       <label><input type="checkbox" id="fNotify"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>LINEグループに通知</label>
     </div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <button class="btn-save" onclick="saveEvent()" aria-label="保存する" title="保存する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
+      <button type="button" class="btn-save" onclick="saveEvent()" aria-label="保存する" title="保存する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
     </div>
   </div>
 </div>
 <div class="modal-bg" id="taskModalBg" onclick="if(event.target===this)closeTaskModal()">
   <div class="modal">
     <div class="panel-handle"></div>
-    <h2>🐧 タスクを編集</h2>
+    <div class="modal-head">
+      <h2>🐧 タスクを編集</h2>
+      <button type="button" class="modal-x" onclick="closeTaskModal()" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
     <div class="seg" id="etOwnerSeg">
       <button type="button" class="active both" id="tob-both" onclick="setEditTaskOwner('both')">ふたり</button>
       <button type="button" class="yuki" id="tob-yuki" onclick="setEditTaskOwner('yuki')">ゆうき</button>
@@ -392,8 +401,7 @@
       </span>
     </div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeTaskModal()" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <button class="btn-save" onclick="saveTaskEdit()" aria-label="保存する" title="保存する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
+      <button type="button" class="btn-save" onclick="saveTaskEdit()" aria-label="保存する" title="保存する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
     </div>
   </div>
 </div>
@@ -957,6 +965,13 @@
         num.className = 'day-num';
         num.textContent = d.getDate();
         cell.appendChild(num);
+        const cw = weatherCache && weatherCache.days && weatherCache.days[ds];
+        if (cw && cw.icon) {
+          const wi = document.createElement('span');
+          wi.className = 'cell-weather';
+          wi.textContent = cw.icon;
+          cell.appendChild(wi);
+        }
 
         // 複数日バー分の高さを確保
         if (maxLanesPerCol[colIdx] > 0) {
@@ -1687,6 +1702,7 @@
       weatherCache = { at: Date.now(), days: out };
       try { localStorage.setItem(WEATHER_KEY, JSON.stringify(weatherCache)); } catch (e) {}
       renderWeatherBar();
+      if (curTab === 'cal') renderGrid();
     };
     // 気象庁JSON（約50msと高速）は届き次第すぐ表示
     fetchJsonTimeout('https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json', 4000).then(jma => {
@@ -1929,7 +1945,7 @@
   try { const o = localStorage.getItem('penchan_owner'); if (OWNER_PAGES.indexOf(o) >= 0) setTaskOwner(o, false); } catch (e) {}
   try { const c = JSON.parse(localStorage.getItem(TASK_CACHE) || 'null'); if (Array.isArray(c)) { tasks = c; updateBadge(); } } catch (e) {}
   try { if (localStorage.getItem('penchan_tab') === 'task') switchTab('task', false); } catch (e) {}
-  try { const c = JSON.parse(localStorage.getItem(WEATHER_KEY) || 'null'); if (c && c.days) { weatherCache = c; renderWeatherBar(); } } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem(WEATHER_KEY) || 'null'); if (c && c.days) { weatherCache = c; renderWeatherBar(); if (curTab === 'cal') renderGrid(); } } catch (e) {}
   setTimeout(() => loadWeather(false), 1200);
 </script>
 </body>
