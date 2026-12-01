@@ -152,7 +152,26 @@
   @keyframes tabInR { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
   @keyframes tabInL { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
   .tab-in-r { animation: tabInR .2s ease-out; }
-  .panel, #taskView, .tabs, .grid { touch-action: pan-y; }
+  html, body { overscroll-behavior-x: none; }   /* 横スライドでブラウザの「戻る」が動かないように */
+  .panel, #taskView, .tabs, .grid, .seg { touch-action: pan-y; }
+  /* スイッチ：指についてくる選択中の印 */
+  .tabs, .seg { position: relative; }
+  .tabs > .tab, .seg > button { position: relative; z-index: 1; }
+  .sw-ind { position: absolute; z-index: 0; border-radius: 9px; pointer-events: none; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .seg .sw-ind { border-radius: 8px; box-shadow: none; }
+  .sw-drag > .tab.active, .sw-drag > button.active { background: transparent !important; box-shadow: none !important; }
+  .sw-drag > .tab, .sw-drag > button { transition: color .1s; }
+  .sw-drag > .sw-hot { color: #fff !important; }
+  .sw-drag > button:not(.sw-hot) { color: #8b96a9 !important; }
+  /* ペンギンの日：🐧が横に滑っていく（操作の邪魔をしない） */
+  .peng-slide { position: fixed; left: 0; font-size: 26px; z-index: 98; pointer-events: none; animation: pengSlide 3.4s linear forwards; }
+  @keyframes pengSlide {
+    0% { transform: translateX(-60px) rotate(-8deg); }
+    25% { transform: translateX(calc(25vw - 15px)) rotate(8deg); }
+    50% { transform: translateX(calc(50vw - 15px)) rotate(-8deg); }
+    75% { transform: translateX(calc(75vw - 15px)) rotate(8deg); }
+    100% { transform: translateX(calc(100vw + 60px)) rotate(-8deg); }
+  }
   .swipe-dots { display: flex; justify-content: center; gap: 6px; margin: 2px 0 10px; }
   .swipe-dots span { width: 6px; height: 6px; border-radius: 50%; background: #2b3345; transition: background .15s, width .15s; }
   .swipe-dots span.on { width: 16px; border-radius: 3px; background: #8b96a9; }
@@ -501,9 +520,30 @@
       setTimeout(() => c.remove(), 3500);
     }
   }
+  function launchPenguinSlide(){
+    const h = window.innerHeight;
+    [0, 0.35, 0.7].forEach((delay, i) => {
+      const c = document.createElement('div');
+      c.className = 'peng-slide';
+      c.textContent = '🐧';
+      c.style.top = Math.round(h * (0.55 + i * 0.12)) + 'px';
+      c.style.animationDelay = delay + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 4300);
+    });
+  }
+  let penguinTodayShown = false;
+  function maybeTodayPenguin(){
+    if (penguinTodayShown) return;
+    const k = ymKey(today.getFullYear(), today.getMonth() + 1);
+    if (!monthCache[k]) return;
+    penguinTodayShown = true;
+    if (dayEvents(fmtDate(today)).some(e => e.kind === 'penguin')) launchPenguinSlide();
+  }
   function checkSeasonEffect(ds, cellEvs){
     if (cellEvs.some(e => isUserBday(e))) { launchConfetti(); return; }
     if (cellEvs.some(e => isUserAnniv(e))) { launchConfetti(); launchEmojiRain(['🎉','💖','✨','💐','🥂']); return; }
+    if (cellEvs.some(e => e.kind === 'penguin')) { launchPenguinSlide(); return; }
     const titles = cellEvs.map(e => e.title || '').join(' ');
     const md = ds.slice(5);
     if (md === '12-24' || md === '12-25' || /クリスマス|Xmas|サンタ|🎄|🎅/i.test(titles)) launchEmojiRain(['🎄','❄️','🎅','✨']);
@@ -533,7 +573,7 @@
       monthCache[key] = evs || [];
       lastFetchAt = Date.now(); saveCache();
       document.getElementById('grid').classList.remove('loading');
-      renderGrid(); renderDayEvents();
+      renderGrid(); renderDayEvents(); maybeTodayPenguin();
       if (!prefetched) { prefetched = true; prefetchYear(); }
     }).withFailureHandler(() => {
       document.getElementById('grid').classList.remove('loading');
@@ -679,6 +719,54 @@
   gridEl.addEventListener('mousedown', e => { if (e.button === 0) startLongPress(e.clientX, e.clientY); });
   window.addEventListener('mousemove', e => { if (dragTimer || isDragging) moveLongPress(e.clientX, e.clientY, e); });
   window.addEventListener('mouseup', e => { if (isDragging) endLongPress(e.clientX, e.clientY, false); else clearTimeout(dragTimer); });
+
+  // 下の予定一覧を横にスライドで日送り（左＝次の日、右＝前の日。月送りと同じ向き）。指についてきて、離したら切り替わるか戻る
+  function shiftDay(n) {
+    const p = selectedDate.split('-').map(Number);
+    const d = new Date(p[0], p[1] - 1, p[2] + n);
+    selectedDate = fmtDate(d);
+    if (d.getFullYear() !== curYear || d.getMonth() + 1 !== curMonth) { curYear = d.getFullYear(); curMonth = d.getMonth() + 1; loadMonth(); }
+    else { renderGrid(); renderDayEvents(); }
+  }
+  (function setupDaySwipe() {
+    const panel = document.querySelector('.panel');
+    const els = () => [document.getElementById('eventList'), document.getElementById('selectedLabel')];
+    const set = (x, op, ms) => els().forEach(el => { el.style.transition = ms ? 'transform ' + ms + 'ms ease-out, opacity ' + ms + 'ms ease-out' : 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; el.style.opacity = op === 1 ? '' : String(op); });
+    let sx = 0, sy = 0, lock = null, hist = [], active = false, busy = false;
+    panel.addEventListener('touchstart', e => {
+      active = false;
+      if (busy || e.touches.length !== 1 || document.querySelector('.modal-bg.open, .confirm-bg.open')) return;
+      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; lock = null; hist = [[performance.now(), sx]]; active = true;
+    }, { passive: true });
+    panel.addEventListener('touchmove', e => {
+      if (!active) return;
+      const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (lock === null) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v'; }
+      if (lock !== 'h') return;
+      if (e.cancelable) e.preventDefault();
+      const now = performance.now(); hist.push([now, t.clientX]); while (hist.length > 2 && now - hist[0][0] > 100) hist.shift();
+      set(dx, 1 - Math.min(Math.abs(dx) / window.innerWidth, 1) * 0.35, 0);
+    }, { passive: false });
+    const end = e => {
+      if (!active) return; active = false;
+      if (lock !== 'h') return;
+      const t = e.changedTouches[0], dx = t.clientX - sx, w = window.innerWidth;
+      const h0 = hist[0], hl = hist[hist.length - 1];
+      const vx = (performance.now() - hl[0] > 80 || hl === h0) ? 0 : (hl[1] - h0[1]) / Math.max(hl[0] - h0[0], 8);
+      const fling = Math.abs(vx) > 0.3 && Math.abs(dx) > 30 && Math.sign(vx) === Math.sign(dx);
+      if (e.type === 'touchcancel' || !(Math.abs(dx) > w * 0.22 || fling)) { set(0, 1, 200); setTimeout(() => set(0, 1, 0), 220); return; }
+      busy = true;
+      const dir = dx > 0 ? 1 : -1;
+      set(dir * w * 0.6, 0, 140);
+      setTimeout(() => {
+        set(0, 1, 0); shiftDay(dir < 0 ? 1 : -1);
+        set(-dir * w * 0.35, 0, 0); void document.body.offsetWidth; set(0, 1, 200);
+        setTimeout(() => { set(0, 1, 0); busy = false; }, 230);
+      }, 150);
+    };
+    panel.addEventListener('touchend', end, { passive: true });
+    panel.addEventListener('touchcancel', end, { passive: true });
+  })();
 
   function renderGrid() {
     const grid = document.getElementById('grid');
@@ -1213,75 +1301,89 @@
     const o = OWNER_PAGES[i - 1];
     if (curTab !== 'task') { taskOwner = o; setTaskOwner(o); switchTab('task'); } else setTaskOwner(o);
   }
-  function pageEls() {
-    return curTab === 'cal' ? [document.getElementById('grid'), document.querySelector('.panel')] : [document.getElementById('taskView')];
-  }
-  function setDrag(els, x, op, anim) {
-    els.forEach(el => { if (!el) return; el.style.transition = anim ? 'transform ' + anim + 'ms ease-out, opacity ' + anim + 'ms ease-out' : 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; el.style.opacity = op === 1 ? '' : String(op); });
-  }
-  (function setupPager() {
-    let sx = 0, sy = 0, hist = [], lock = null, active = false, els = [], idx = 0, busy = false;
-    // ページ切り替えは、上の切り替えスイッチ（カレンダー／タスクのタブ、ふたり／ゆうき／みきのボタン）の上で横に動かしたときだけ（2026/12/01 袴田さん）
-    const onSwitch = el => !!(el && el.closest && el.closest('.tabs, #tOwnerSeg'));
-    const modalOpen = () => !!document.querySelector('.modal-bg.open, .confirm-bg.open');
-    document.addEventListener('touchstart', e => {
+  // ============================================================
+  // スイッチのスライド（2026/12/01 改）：「カレンダー／タスク」「ふたり／ゆうき／みき」のスイッチの上で横に動かすと、
+  // 選択中の印だけが指についてなめらかに動き、離したところに一番近いボタンに切り替わる（速く払えば1つ先へ）。画面全体は動かさない。
+  // ============================================================
+  function setupSwitchSlider(strip, getButtons, getIndex, colorAt, onPick) {
+    let sx = 0, sy = 0, lock = null, active = false, rects = [], idx = 0, ind = null, hist = [], cur = 0;
+    // 印の左端の位置 l から行き先を決める：となりのボタンへ3分の1ほど動いたら、そちらに切り替える
+    const pick = l => {
+      let f = 0;
+      if (l <= rects[0].l) f = 0;
+      else if (l >= rects[rects.length - 1].l) f = rects.length - 1;
+      else for (let k = 0; k < rects.length - 1; k++) { if (l >= rects[k].l && l <= rects[k + 1].l) { f = k + (l - rects[k].l) / Math.max(1, rects[k + 1].l - rects[k].l); break; } }
+      const d = f - idx;
+      return Math.max(0, Math.min(rects.length - 1, idx + Math.sign(d) * Math.floor(Math.abs(d) + 0.67)));
+    };
+    const place = (l, w, color, ms) => {
+      ind.style.transition = ms ? 'left ' + ms + 'ms ease-out, width ' + ms + 'ms ease-out, background-color ' + ms + 'ms' : 'background-color .12s';
+      ind.style.left = l + 'px'; ind.style.width = w + 'px'; ind.style.backgroundColor = color;
+    };
+    const hot = i => getButtons().forEach((bt, k) => bt.classList.toggle('sw-hot', k === i));
+    const cleanup = () => { strip.classList.remove('sw-drag'); getButtons().forEach(bt => bt.classList.remove('sw-hot')); if (ind) { ind.remove(); ind = null; } };
+    strip.addEventListener('touchstart', e => {
       active = false;
-      if (busy || e.touches.length !== 1 || modalOpen() || !onSwitch(e.target)) return;
-      const t = e.touches[0];
-      sx = t.clientX; sy = t.clientY; hist = [[performance.now(), sx]]; lock = null; active = true;
-      els = pageEls(); idx = pageIndex();
+      if (e.touches.length !== 1 || document.querySelector('.modal-bg.open, .confirm-bg.open')) return;
+      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; lock = null; active = true; hist = [[performance.now(), sx]];
     }, { passive: true });
-    document.addEventListener('touchmove', e => {
+    strip.addEventListener('touchmove', e => {
       if (!active) return;
-      const t = e.touches[0];
-      const dx = t.clientX - sx, dy = t.clientY - sy;
+      const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (lock === null) {
-        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v';
+        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        lock = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+        if (lock === 'h') {
+          const sr = strip.getBoundingClientRect();
+          rects = getButtons().map(bt => { const r = bt.getBoundingClientRect(); return { l: r.left - sr.left, t: r.top - sr.top, w: r.width, h: r.height }; });
+          idx = cur = getIndex();
+          ind = document.createElement('span'); ind.className = 'sw-ind';
+          ind.style.top = rects[idx].t + 'px'; ind.style.height = rects[idx].h + 'px';
+          strip.insertBefore(ind, strip.firstChild); strip.classList.add('sw-drag');
+          place(rects[idx].l, rects[idx].w, colorAt(idx), 0); hot(idx);
+        }
       }
       if (lock !== 'h') return;
       if (e.cancelable) e.preventDefault();
-      const now = performance.now();
-      hist.push([now, t.clientX]); while (hist.length > 2 && now - hist[0][0] > 100) hist.shift();
-      const target = dx > 0 ? idx + 1 : idx - 1;
-      const edge = target < 0 || target >= PAGE_ORDER.length;
-      const w = window.innerWidth;
-      const x = edge ? dx * 0.25 : dx;
-      setDrag(els, x, 1 - Math.min(Math.abs(x) / w, 1) * 0.35, 0);
+      const now = performance.now(); hist.push([now, t.clientX]); while (hist.length > 2 && now - hist[0][0] > 100) hist.shift();
+      const first = rects[0], last = rects[rects.length - 1];
+      let l = rects[idx].l + dx;
+      if (l < first.l) l = first.l - Math.min(12, (first.l - l) * 0.2);
+      if (l > last.l) l = last.l + Math.min(12, (l - last.l) * 0.2);
+      const i = pick(l);
+      if (i !== cur) { cur = i; hot(i); }
+      place(l, rects[i].w, colorAt(i), 0);
     }, { passive: false });
-    const finish = e => {
+    const end = e => {
       if (!active) return; active = false;
-      if (lock !== 'h') return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - sx;
-      const w = window.innerWidth;
-      const target = dx > 0 ? idx + 1 : idx - 1;
-      const edge = target < 0 || target >= PAGE_ORDER.length;
-      // 勢い：最後の約100msで動いた速さ（px/ms）
+      if (lock !== 'h' || !ind) { cleanup(); return; }
       const h0 = hist[0], hl = hist[hist.length - 1];
       const vx = (performance.now() - hl[0] > 80 || hl === h0) ? 0 : (hl[1] - h0[1]) / Math.max(hl[0] - h0[0], 8);
-      const fling = Math.abs(vx) > 0.3 && Math.abs(dx) > 30 && Math.sign(vx) === Math.sign(dx);
-      if (e.type === 'touchcancel' || edge || !(Math.abs(dx) > w * 0.22 || fling)) {
-        setDrag(els, 0, 1, 200);
-        setTimeout(() => setDrag(els, 0, 1, 0), 220);
-        return;
-      }
-      busy = true;
-      const dir = dx > 0 ? 1 : -1;
-      setDrag(els, dir * w * 0.6, 0, 140);
+      let target = cur;
+      if (e.type !== 'touchcancel' && target === idx && Math.abs(vx) > 0.25) target = Math.max(0, Math.min(rects.length - 1, idx + (vx > 0 ? 1 : -1)));
+      if (e.type === 'touchcancel') target = idx;
+      hot(target);
+      place(rects[target].l, rects[target].w, colorAt(target), 170);
+      const myInd = ind;
       setTimeout(() => {
-        setDrag(els, 0, 1, 0);
-        goPage(target);
-        const nels = pageEls();
-        setDrag(nels, -dir * w * 0.35, 0, 0);
-        void document.body.offsetWidth;
-        setDrag(nels, 0, 1, 200);
-        setTimeout(() => { setDrag(nels, 0, 1, 0); busy = false; }, 230);
-      }, 150);
+        if (target !== idx) onPick(target);
+        if (ind === myInd) cleanup();
+      }, 180);
     };
-    document.addEventListener('touchend', finish, { passive: true });
-    document.addEventListener('touchcancel', finish, { passive: true });
-  })();
+    strip.addEventListener('touchend', end, { passive: true });
+    strip.addEventListener('touchcancel', end, { passive: true });
+  }
+  const OWNER_COLOR = { both: '#8e24aa', yuki: '#1e88e5', miki: '#e91e63' };
+  setupSwitchSlider(document.querySelector('.tabs'),
+    () => [document.getElementById('tabCal'), document.getElementById('tabTask')],
+    () => curTab === 'cal' ? 0 : 1,
+    () => '#1f2a3e',
+    i => goPage(i === 0 ? 0 : 1 + OWNER_PAGES.indexOf(taskOwner)));
+  setupSwitchSlider(document.getElementById('tOwnerSeg'),
+    () => Array.from(document.querySelectorAll('#tOwnerSeg > button')),
+    () => OWNER_PAGES.indexOf(taskOwner),
+    i => OWNER_COLOR[OWNER_PAGES[i]],
+    i => goPage(1 + i));
   try { const o = localStorage.getItem('penchan_owner'); if (OWNER_PAGES.indexOf(o) >= 0) setTaskOwner(o); } catch (e) {}
   try { const c = JSON.parse(localStorage.getItem(TASK_CACHE) || 'null'); if (Array.isArray(c)) { tasks = c; updateBadge(); } } catch (e) {}
   try { if (localStorage.getItem('penchan_tab') === 'task') switchTab('task'); } catch (e) {}
