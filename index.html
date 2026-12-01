@@ -315,7 +315,7 @@
     <div class="panel-title" id="selectedLabel"></div>
     <button class="add-btn" onclick="openModal()" aria-label="予定を追加" title="予定を追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </div>
-  <div class="weather-bar" id="weatherBar"></div>
+  <div class="weather-bar" id="weatherBar" onclick="switchTab('wx')" role="button" title="天気タブを開く"></div>
   <div id="eventList"><div class="empty"><span class="waddle">🐧</span> 読み込み中ペン…</div></div>
 </div>
 <div id="taskView">
@@ -1788,7 +1788,7 @@
     if (!w) { bar.classList.remove('show'); return; }
     const temp = (w.max != null && w.min != null) ? (w.max + '℃ / ' + w.min + '℃') : (w.max != null ? w.max + '℃' : '');
     const pop = w.pop != null ? ('☔' + w.pop + '%') : '';
-    bar.innerHTML = '<div class="weather-main"><span>' + w.icon + '</span><span>東京 ' + esc(w.text) + '</span></div>' +
+    bar.innerHTML = '<div class="weather-main"><span>' + w.icon + '</span><span>' + (WX_LOCS[(weatherCache && weatherCache.loc) || 'tokyo'] || WX_LOCS.tokyo).name + ' ' + esc(w.text) + '</span></div>' +
       '<div class="weather-meta">' + (temp ? '<span>' + temp + '</span>' : '') + (pop ? '<span>' + pop + '</span>' : '') + '</div>';
     bar.classList.add('show');
   }
@@ -1797,8 +1797,8 @@
   // 数字は Open-Meteo（鍵いらず）、天気の言葉は気象庁。選んだ地域は端末に覚える。カレンダーと朝の通知の天気は東京のまま。
   // ============================================================
   var WX_LOCS = {
-    tokyo:   { name: '東京', sub: '目黒区あたり',  lat: 35.6415, lon: 139.6982, office: '130000', area: '130010' },
-    saitama: { name: '埼玉', sub: 'さいたま市あたり', lat: 35.8617, lon: 139.6455, office: '110000', area: '110010' }
+    tokyo:   { name: '東京', sub: '目黒区あたり',  lat: 35.6415, lon: 139.6982, office: '130000', area: '130010', temp: '44132' },
+    saitama: { name: '埼玉', sub: 'さいたま市あたり', lat: 35.8617, lon: 139.6455, office: '110000', area: '110010', temp: '43241' }
   };
   var WX_LOC_KEYS = ['tokyo', 'saitama'];
   var wxLoc = 'tokyo';
@@ -1809,7 +1809,7 @@
     wxLoc = l;
     try { localStorage.setItem('penchan_wx_loc', l); } catch (e) {}
     document.querySelectorAll('#wxLocSeg > button').forEach(b => b.classList.toggle('active', b.dataset.l === l));
-    if (changed) { loadWxView(); playSlideIn([document.getElementById('wxBody')], l === 'saitama' ? 1 : -1); }
+    if (changed) { loadWxView(); playSlideIn([document.getElementById('wxBody')], l === 'saitama' ? 1 : -1); weatherCache = null; renderWeatherBar(); loadWeather(true); }
   }
   function wxDir(deg) {
     if (deg == null) return '';
@@ -1898,17 +1898,20 @@
       .then(r => { clearTimeout(t); return r.ok ? r.json() : null; })
       .catch(() => { clearTimeout(t); return null; });
   }
+  // カレンダーの日付マスと予定一覧の天気：天気タブで選んだ地域（端末ごとに覚える。最初は東京）
   function loadWeather(force) {
     const td = fmtDate(today);
+    const myLoc = wxLoc, L = WX_LOCS[myLoc] || WX_LOCS.tokyo;
     if (!force) {
       try {
         const c = JSON.parse(localStorage.getItem(WEATHER_KEY) || 'null');
-        if (c && c.days && c.days[td] && Date.now() - c.at < 15 * 60 * 1000) { weatherCache = c; renderWeatherBar(); return; }
+        if (c && c.days && c.days[td] && (c.loc || 'tokyo') === myLoc && Date.now() - c.at < 15 * 60 * 1000) { weatherCache = c; renderWeatherBar(); return; }
       } catch (e) {}
     }
     const days = {};
     const ensure = ds => { if (!days[ds]) days[ds] = { text: '', icon: '', max: null, min: null, pop: null, code: null }; return days[ds]; };
     const commit = () => {
+      if (myLoc !== wxLoc) return;   // 途中で地域を変えたら古い結果は使わない
       const keys = Object.keys(days);
       if (!keys.length) return;
       const out = {};
@@ -1917,24 +1920,24 @@
         const text = it.text || (it.code != null ? wmoText(it.code) : 'くもり');
         out[ds] = { text: text, icon: wIcon(text, it.code), max: it.max, min: it.min, pop: it.pop };
       });
-      weatherCache = { at: Date.now(), days: out };
+      weatherCache = { at: Date.now(), days: out, loc: myLoc };
       try { localStorage.setItem(WEATHER_KEY, JSON.stringify(weatherCache)); } catch (e) {}
       renderWeatherBar();
       if (curTab === 'cal') renderGrid();
     };
     // 気象庁JSON（約50msと高速）は届き次第すぐ表示
-    fetchJsonTimeout('https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json', 4000).then(jma => {
+    fetchJsonTimeout('https://www.jma.go.jp/bosai/forecast/data/forecast/' + L.office + '.json', 4000).then(jma => {
       if (!jma) return;
       if (jma[0] && Array.isArray(jma[0].timeSeries)) {
         const ts = jma[0].timeSeries;
-        const a0 = ts[0] && ts[0].areas && (ts[0].areas.find(a => a.area && a.area.code === '130010') || ts[0].areas[0]);
+        const a0 = ts[0] && ts[0].areas && (ts[0].areas.find(a => a.area && a.area.code === L.area) || ts[0].areas[0]);
         if (a0 && Array.isArray(a0.weathers) && Array.isArray(ts[0].timeDefines)) {
           ts[0].timeDefines.forEach((td0, i) => {
             const ds = String(td0).slice(0, 10);
             if (a0.weathers[i]) ensure(ds).text = a0.weathers[i].replace(/　+/g, ' ').replace(/\s+/g, ' ').trim();
           });
         }
-        const a1 = ts[1] && ts[1].areas && (ts[1].areas.find(a => a.area && a.area.code === '130010') || ts[1].areas[0]);
+        const a1 = ts[1] && ts[1].areas && (ts[1].areas.find(a => a.area && a.area.code === L.area) || ts[1].areas[0]);
         if (a1 && Array.isArray(a1.pops) && Array.isArray(ts[1].timeDefines)) {
           const byDay = {};
           ts[1].timeDefines.forEach((td1, i) => {
@@ -1946,7 +1949,7 @@
           });
           Object.keys(byDay).forEach(ds => { ensure(ds).pop = byDay[ds]; });
         }
-        const a2 = ts[2] && ts[2].areas && (ts[2].areas.find(a => a.area && a.area.code === '44132') || ts[2].areas[0]);
+        const a2 = ts[2] && ts[2].areas && (ts[2].areas.find(a => a.area && a.area.code === L.temp) || ts[2].areas[0]);
         if (a2 && Array.isArray(a2.temps) && Array.isArray(ts[2].timeDefines)) {
           const tByDay = {};
           ts[2].timeDefines.forEach((td2, i) => {
@@ -1967,7 +1970,7 @@
       }
       if (jma[1] && Array.isArray(jma[1].timeSeries)) {
         const w0 = jma[1].timeSeries[0];
-        const wa = w0 && w0.areas && (w0.areas.find(a => a.area && a.area.code === '130010') || w0.areas[0]);
+        const wa = w0 && w0.areas && (w0.areas.find(a => a.area && a.area.code === L.area) || w0.areas[0]);
         if (wa && Array.isArray(w0.timeDefines)) {
           w0.timeDefines.forEach((tdw, i) => {
             const ds = String(tdw).slice(0, 10);
@@ -1980,7 +1983,7 @@
           });
         }
         const w1 = jma[1].timeSeries[1];
-        const wt = w1 && w1.areas && (w1.areas.find(a => a.area && a.area.code === '44132') || w1.areas[0]);
+        const wt = w1 && w1.areas && (w1.areas.find(a => a.area && a.area.code === L.temp) || w1.areas[0]);
         if (wt && Array.isArray(w1.timeDefines)) {
           w1.timeDefines.forEach((tdt, i) => {
             const ds = String(tdt).slice(0, 10);
@@ -1997,7 +2000,7 @@
       commit();
     });
     // Open-Meteo 7日分はバックグラウンドで補完（タイムアウト4秒）
-    fetchJsonTimeout('https://api.open-meteo.com/v1/forecast?latitude=35.6415&longitude=139.6982&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=7', 4000).then(om => {
+    fetchJsonTimeout('https://api.open-meteo.com/v1/forecast?latitude=' + L.lat + '&longitude=' + L.lon + '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=7', 4000).then(om => {
       if (!om || !om.daily || !Array.isArray(om.daily.time)) return;
       const d = om.daily;
       d.time.forEach((ds, i) => {
@@ -2210,7 +2213,7 @@
   try { const o = localStorage.getItem('penchan_owner'); if (OWNER_PAGES.indexOf(o) >= 0) setTaskOwner(o, false); } catch (e) {}
   try { const c = JSON.parse(localStorage.getItem(TASK_CACHE) || 'null'); if (Array.isArray(c)) { tasks = c; updateBadge(); } } catch (e) {}
   try { const lt = localStorage.getItem('penchan_tab'); if (lt === 'task' || lt === 'wx') switchTab(lt, false); } catch (e) {}
-  try { const c = JSON.parse(localStorage.getItem(WEATHER_KEY) || 'null'); if (c && c.days) { weatherCache = c; renderWeatherBar(); if (curTab === 'cal') renderGrid(); } } catch (e) {}
+  try { const c = JSON.parse(localStorage.getItem(WEATHER_KEY) || 'null'); if (c && c.days && (c.loc || 'tokyo') === wxLoc) { weatherCache = c; renderWeatherBar(); if (curTab === 'cal') renderGrid(); } } catch (e) {}
   setTimeout(() => loadWeather(false), 1200);
 </script>
 </body>
