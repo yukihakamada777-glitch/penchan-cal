@@ -111,7 +111,8 @@
   .tab svg { width: 15px; height: 15px; }
   .tab.active { background: #1f2a3e; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
   .tab .badge { min-width: 18px; padding: 0 5px; height: 18px; border-radius: 9px; background: #e53935; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
-  body.tasks-mode .dow, body.tasks-mode #grid, body.tasks-mode .panel, body.tasks-mode .nav { display: none; }
+  body.tasks-mode .dow, body.tasks-mode #grid, body.tasks-mode .panel { display: none; }
+  body.tasks-mode .nav { visibility: hidden; pointer-events: none; }
   #taskView { display: none; padding: 4px 12px 40px; }
   body.tasks-mode #taskView { display: block; }
   .task-form { background: #131824; border: 1px solid #222a3a; border-radius: 14px; padding: 12px; margin-bottom: 16px; }
