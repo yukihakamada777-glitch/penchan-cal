@@ -764,11 +764,13 @@
   (function setupDaySwipe() {
     const panel = document.querySelector('.panel');
     const els = () => [document.getElementById('eventList'), document.getElementById('selectedLabel')];
-    const set = (x, op, ms) => els().forEach(el => { el.style.transition = ms ? 'transform ' + ms + 'ms ease-out, opacity ' + ms + 'ms ease-out' : 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; el.style.opacity = op === 1 ? '' : String(op); });
-    let sx = 0, sy = 0, st = 0, lock = null, hist = [], active = false, busy = false;
+    const set = (x, op, ms) => els().forEach(el => { el.style.transition = ms ? 'transform ' + ms + 'ms cubic-bezier(.22,1,.36,1), opacity ' + ms + 'ms ease-out' : 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; el.style.opacity = op === 1 ? '' : String(op); });
+    let sx = 0, sy = 0, st = 0, lock = null, hist = [], active = false, animT = 0;
+    const cancelAnim = () => { if (animT) { clearTimeout(animT); animT = 0; } set(0, 1, 0); };
     panel.addEventListener('touchstart', e => {
       active = false;
-      if (busy || e.touches.length !== 1 || document.querySelector('.modal-bg.open, .confirm-bg.open')) return;
+      if (e.touches.length !== 1 || document.querySelector('.modal-bg.open, .confirm-bg.open')) return;
+      cancelAnim();
       const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = performance.now(); lock = null; hist = [[st, sx]]; active = true;
     }, { passive: true });
     panel.addEventListener('touchmove', e => {
@@ -793,15 +795,13 @@
       const avgVx = dx / Math.max(now - st, 8);
       const vx = Math.abs(instVx) >= Math.abs(avgVx) ? instVx : avgVx;
       const fling = Math.abs(vx) > 0.2 && Math.abs(dx) > 16 && Math.sign(vx) === Math.sign(dx);
-      if (e.type === 'touchcancel' || !(Math.abs(dx) > w * 0.22 || fling)) { set(0, 1, 200); setTimeout(() => set(0, 1, 0), 220); return; }
-      busy = true;
+      if (e.type === 'touchcancel' || !(Math.abs(dx) > w * 0.22 || fling)) { set(0, 1, 150); animT = setTimeout(() => { set(0, 1, 0); animT = 0; }, 160); return; }
       const dir = dx > 0 ? 1 : -1;
-      set(dir * w * 0.6, 0, 140);
-      setTimeout(() => {
-        set(0, 1, 0); shiftDay(dir < 0 ? 1 : -1);
-        set(-dir * w * 0.35, 0, 0); void document.body.offsetWidth; set(0, 1, 200);
-        setTimeout(() => { set(0, 1, 0); busy = false; }, 230);
-      }, 150);
+      shiftDay(dir < 0 ? 1 : -1);
+      set(-dir * Math.min(w * 0.22, 80), 0.25, 0);
+      void document.body.offsetWidth;
+      set(0, 1, 160);
+      animT = setTimeout(() => { set(0, 1, 0); animT = 0; }, 170);
     };
     panel.addEventListener('touchend', end, { passive: true });
     panel.addEventListener('touchcancel', end, { passive: true });
