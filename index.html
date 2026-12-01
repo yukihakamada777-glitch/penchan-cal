@@ -25,7 +25,7 @@
   .span-bar.cont-r { border-top-right-radius: 0; border-bottom-right-radius: 0; }
   .span-bar.yuki { background: #1e88e5; }
   .span-bar.miki { background: #e91e63; }
-  .span-bar.both { background: #8e24aa; }
+  .span-bar.both { background: #f57c00; }
   .span-bar.bday { background: linear-gradient(90deg, #ff4081, #ffb300); font-weight: 700; }
   .span-bar.pending { opacity: .6; }
   .span-bar.other { opacity: .35; }
@@ -45,7 +45,7 @@
   .ev-pill { color: #fff; font-size: 9px; line-height: 1.15; padding: 1px 3px; border-radius: 4px; margin-bottom: 2px; word-break: break-all; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .ev-pill.yuki { background: #1e88e5; }
   .ev-pill.miki { background: #e91e63; }
-  .ev-pill.both { background: #8e24aa; }
+  .ev-pill.both { background: #f57c00; }
   .ev-pill.holiday { background: #b93b3b; }
   .ev-pill.season { background: #2e7d5b; color: #fff; }
   .ev-pill.penguin { background: #64748b; color: #fff; }
@@ -90,7 +90,7 @@
   .owner-btn { flex: 1; padding: 9px 4px; border-radius: 10px; border: 2px solid #2b3345; background: #121722; color: #ccc; font-size: 13px; font-weight: 700; cursor: pointer; text-align: center; }
   .owner-btn.active.yuki { border-color: #1e88e5; background: #1e88e5; color: #fff; }
   .owner-btn.active.miki { border-color: #e91e63; background: #e91e63; color: #fff; }
-  .owner-btn.active.both { border-color: #8e24aa; background: #8e24aa; color: #fff; }
+  .owner-btn.active.both { border-color: #f57c00; background: #f57c00; color: #fff; }
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 50; align-items: flex-end; justify-content: center; }
   .modal-bg.open { display: flex; }
   .modal { background: #171c28; width: 100%; max-width: 480px; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border-radius: 18px 18px 0 0; padding: 18px; animation: up .18s ease-out; }
@@ -131,7 +131,7 @@
   .task-opts { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
   .seg { display: flex; gap: 2px; padding: 2px; background: #0f1218; border: 1px solid #2b3345; border-radius: 10px; }
   .seg button { border: none; background: transparent; color: #8b96a9; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
-  .seg button.active.both { background: #8e24aa; color: #fff; }
+  .seg button.active.both { background: #f57c00; color: #fff; }
   .seg button.active.yuki { background: #1e88e5; color: #fff; }
   .seg button.active.miki { background: #e91e63; color: #fff; }
   .due-field { display: flex; align-items: center; gap: 6px; color: #8b96a9; font-size: 12px; }
@@ -142,7 +142,7 @@
   .task-check svg { width: 13px; height: 13px; opacity: 0; }
   .task-item.yuki .task-check { border-color: #1e88e5; }
   .task-item.miki .task-check { border-color: #e91e63; }
-  .task-item.both .task-check { border-color: #8e24aa; }
+  .task-item.both .task-check { border-color: #f57c00; }
   .task-item.done .task-check { background: #3b4458; border-color: #3b4458; }
   .task-item.done .task-check svg { opacity: 1; }
   .task-item.done .task-title { text-decoration: line-through; color: #6b7487; }
@@ -150,7 +150,7 @@
   .task-title { font-size: 14px; line-height: 1.4; word-break: break-all; }
   .task-meta { display: flex; gap: 8px; align-items: center; font-size: 11px; color: #8b96a9; margin-top: 3px; }
   .owner-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: 1px; }
-  .owner-dot.yuki { background: #1e88e5; } .owner-dot.miki { background: #e91e63; } .owner-dot.both { background: #8e24aa; }
+  .owner-dot.yuki { background: #1e88e5; } .owner-dot.miki { background: #e91e63; } .owner-dot.both { background: #f57c00; }
   .due { padding: 1px 7px; border-radius: 6px; background: #1f2738; color: #b7c0d0; }
   .due.over { background: rgba(229,57,53,.18); color: #ff8a80; font-weight: 700; }
   .due.today { background: rgba(255,152,0,.18); color: #ffb74d; font-weight: 700; }
@@ -198,7 +198,7 @@
   .swipe-dots span { width: 6px; height: 6px; border-radius: 50%; background: #2b3345; transition: background .15s, width .15s; }
   .swipe-dots span.on { width: 16px; border-radius: 3px; background: #8b96a9; }
   .tab-in-l { animation: tabInL .24s cubic-bezier(.22,1,.36,1); will-change: transform, opacity; }
-  .ev-pill.task { background: transparent; border: 1px solid #8e24aa; color: #e6c8f0; }
+  .ev-pill.task { background: transparent; border: 1px solid #f57c00; color: #ffd8a8; }
   .ev-pill.task.yuki { border-color: #1e88e5; color: #bcdcff; }
   .ev-pill.task.miki { border-color: #e91e63; color: #ffc1d6; }
 </style>
@@ -937,7 +937,7 @@
       const div = document.createElement('div');
       div.className = 'ev-item';
       const ownerLabel = e.owner === 'yuki' ? 'ゆうき' : (e.owner === 'miki' ? 'みき' : 'ふたり');
-      div.style.borderLeftColor = isUserBday(e) ? '#ffb300' : (e.kind === 'holiday' ? '#b93b3b' : (e.kind === 'season' ? '#2e7d5b' : (e.kind === 'penguin' ? '#64748b' : (e.owner === 'yuki' ? '#1e88e5' : (e.owner === 'miki' ? '#e91e63' : '#8e24aa')))));
+      div.style.borderLeftColor = isUserBday(e) ? '#ffb300' : (e.kind === 'holiday' ? '#b93b3b' : (e.kind === 'season' ? '#2e7d5b' : (e.kind === 'penguin' ? '#64748b' : (e.owner === 'yuki' ? '#1e88e5' : (e.owner === 'miki' ? '#e91e63' : '#f57c00')))));
       const isMulti = e.startDate && e.endDate && e.startDate !== e.endDate;
       const sd = isMulti ? e.startDate.slice(5).replace('-','/') : '';
       const ed = isMulti ? e.endDate.slice(5).replace('-','/') : '';
@@ -1465,7 +1465,7 @@
     strip.addEventListener('touchend', end, { passive: true });
     strip.addEventListener('touchcancel', end, { passive: true });
   }
-  const OWNER_COLOR = { both: '#8e24aa', yuki: '#1e88e5', miki: '#e91e63' };
+  const OWNER_COLOR = { both: '#f57c00', yuki: '#1e88e5', miki: '#e91e63' };
   setupSwitchSlider(document.querySelector('.tabs'),
     () => [document.getElementById('tabCal'), document.getElementById('tabTask')],
     () => curTab === 'cal' ? 0 : 1,
