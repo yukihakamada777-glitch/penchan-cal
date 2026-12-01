@@ -106,7 +106,8 @@
   .row { display: flex; gap: 8px; }
   .row .field { flex: 1; }
   .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
-  .modal-actions button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .modal-actions button { flex: 1; height: 44px; padding: 0; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .modal-actions button svg { width: 22px; height: 22px; display: block; }
   .btn-cancel { background: rgba(255,255,255,.14); color: #fff; }
   .btn-save { background: #fff; color: #131824; }
   /* タスクボード（2026/12/01 改） */
@@ -321,8 +322,8 @@
       <label><input type="checkbox" id="fNotify"> LINEグループに通知する</label>
     </div>
     <div class="modal-actions">
-      <button class="btn-cancel" onclick="closeModal()">キャンセル</button>
-      <button class="btn-save" onclick="saveEvent()">保存する</button>
+      <button class="btn-cancel" onclick="closeModal()" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="btn-save" onclick="saveEvent()" aria-label="保存する" title="保存する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
     </div>
   </div>
 </div>
