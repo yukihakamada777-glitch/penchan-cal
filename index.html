@@ -309,10 +309,29 @@
   .cell.dragging { box-shadow: none !important; background: rgba(233,30,99,.24) !important; }
   .tab.active, .sw-ind { box-shadow: none; }
 
-  /* ===== 囲みを減らす（2026/12/01）：天気の行・豆知識・天気タブの中の小さな欄は背景なし、余白だけで区切る ===== */
+  /* ===== 囲みを減らす（2026/12/01）：余計な箱・枠・影を削ぎ落とし、余白と文字だけで見せるシンプルUI ===== */
+  header { background: #0f1218; box-shadow: none; padding: 8px 12px 4px; }
+  .nav button, .icon-btn { background: transparent; padding: 4px 6px; }
+  .nav button:active, .icon-btn:active { background: rgba(255,255,255,.12); }
+  .dow { background: transparent; }
+  .cell.selected { background: rgba(255,255,255,.09); box-shadow: none; border-radius: 10px; }
+  .panel { box-shadow: 0 -4px 16px rgba(0,0,0,.35); }
   .weather-bar { background: transparent !important; padding: 2px 2px 10px; border-radius: 0; }
-  .tips { background: transparent !important; padding: 10px 2px 0; }
+  .tips { background: transparent !important; padding: 12px 2px 0; margin: 4px 0 16px; border-top: 1px solid rgba(255,255,255,.06); border-radius: 0; }
+  .ev-item { background: transparent; border-radius: 0; padding: 10px 4px 10px 10px; margin-bottom: 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .ev-item:last-of-type { border-bottom: none; }
+  .ev-item.editable:active { background: rgba(255,255,255,.05); border-radius: 8px; }
+  .task-form { background: transparent; border-radius: 0; padding: 4px 0 14px; margin-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .task-item { background: transparent; border-radius: 0; padding: 10px 4px 10px 10px; margin-bottom: 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .task-item:last-of-type { border-bottom: none; }
+  .due { background: rgba(255,255,255,.07); }
+  .search-item { background: transparent; border-radius: 8px; padding: 10px 4px; margin-bottom: 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .search-item:active { background: rgba(255,255,255,.06); }
+  .wx-card { background: transparent; border-radius: 0; padding: 12px 2px; margin-bottom: 4px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  .wx-card:last-of-type { border-bottom: none; }
   .wx-meta div { background: transparent; padding: 6px 2px; }
+  .wx-h { background: transparent; padding: 6px 2px; }
+  .wx-h.now { background: rgba(255,255,255,.1); border-radius: 10px; }
   .wx-h { background: transparent; }
   .wx-h.now { background: rgba(255,255,255,.08); }
 </style>
