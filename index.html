@@ -152,7 +152,7 @@
   @keyframes tabInR { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
   @keyframes tabInL { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
   .tab-in-r { animation: tabInR .2s ease-out; }
-  .panel, #taskView, .tabs { touch-action: pan-y; }
+  .panel, #taskView, .tabs, .grid { touch-action: pan-y; }
   .swipe-dots { display: flex; justify-content: center; gap: 6px; margin: 2px 0 10px; }
   .swipe-dots span { width: 6px; height: 6px; border-radius: 50%; background: #2b3345; transition: background .15s, width .15s; }
   .swipe-dots span.on { width: 16px; border-radius: 3px; background: #8b96a9; }
@@ -625,19 +625,55 @@
     }
   }
 
+  // 月送り（2026/12/01 改）：横に動かすとカレンダーが指についてきて、離したら次の月へ（画面幅の22%以上か勢い）か元に戻る。
+  // 長押し（650ms）してからのドラッグは今までどおり複数日の選択。最初の8pxで縦か横かを決め、縦は普通にスクロール。
+  let gLock = null, gHist = [], gBusy = false;
+  function gridDrag(x, op, ms) {
+    gridEl.style.transition = ms ? 'transform ' + ms + 'ms ease-out, opacity ' + ms + 'ms ease-out' : 'none';
+    gridEl.style.transform = x ? 'translateX(' + x + 'px)' : '';
+    gridEl.style.opacity = op === 1 ? '' : String(op);
+  }
+  function gridDragReset() { gridEl.style.transition = ''; gridEl.style.transform = ''; gridEl.style.opacity = ''; }
   gridEl.addEventListener('touchstart', e => {
     const t = e.changedTouches[0];
+    gLock = null; gHist = [[performance.now(), t.clientX]];
+    touchStartX = t.clientX; touchStartY = t.clientY;
+    if (gBusy || e.touches.length !== 1) { gLock = 'x'; return; }
     startLongPress(t.clientX, t.clientY);
   }, { passive: true });
   gridEl.addEventListener('touchmove', e => {
     const t = e.changedTouches[0];
-    moveLongPress(t.clientX, t.clientY, e);
+    if (isDragging || gLock === 'x') { moveLongPress(t.clientX, t.clientY, e); return; }
+    const dx = t.clientX - touchStartX, dy = t.clientY - touchStartY;
+    if (gLock === null) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+      clearTimeout(dragTimer);
+      gLock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v';
+    }
+    if (gLock !== 'h') return;
+    if (e.cancelable) e.preventDefault();
+    const now = performance.now();
+    gHist.push([now, t.clientX]); while (gHist.length > 2 && now - gHist[0][0] > 100) gHist.shift();
+    gridDrag(dx, 1 - Math.min(Math.abs(dx) / window.innerWidth, 1) * 0.35, 0);
   }, { passive: false });
-  gridEl.addEventListener('touchend', e => {
+  function gridEnd(e) {
     const t = e.changedTouches[0];
-    endLongPress(t.clientX, t.clientY, true);
-  }, { passive: true });
-  gridEl.addEventListener('touchcancel', () => { clearTimeout(dragTimer); isDragging = false; updateDragHighlight(); });
+    if (isDragging || gLock !== 'h') { const lk = gLock; gLock = null; endLongPress(t.clientX, t.clientY, false); return; }
+    gLock = null; clearTimeout(dragTimer);
+    const dx = t.clientX - touchStartX, w = window.innerWidth;
+    const h0 = gHist[0], hl = gHist[gHist.length - 1];
+    const vx = (performance.now() - hl[0] > 80 || hl === h0) ? 0 : (hl[1] - h0[1]) / Math.max(hl[0] - h0[0], 8);
+    const fling = Math.abs(vx) > 0.3 && Math.abs(dx) > 30 && Math.sign(vx) === Math.sign(dx);
+    if (e.type === 'touchcancel' || !(Math.abs(dx) > w * 0.22 || fling)) {
+      gridDrag(0, 1, 200); setTimeout(gridDragReset, 220); return;
+    }
+    gBusy = true;
+    const dir = dx > 0 ? 1 : -1;
+    gridDrag(dir * w * 0.6, 0, 140);
+    setTimeout(() => { gridDragReset(); moveMonth(dir < 0 ? 1 : -1); gBusy = false; }, 150);
+  }
+  gridEl.addEventListener('touchend', gridEnd, { passive: true });
+  gridEl.addEventListener('touchcancel', e => { if (gLock === 'h') { gridEnd(e); return; } clearTimeout(dragTimer); isDragging = false; updateDragHighlight(); });
 
   // PCマウスでも長押しドラッグ対応
   gridEl.addEventListener('mousedown', e => { if (e.button === 0) startLongPress(e.clientX, e.clientY); });
