@@ -815,7 +815,7 @@
 
   // 月送り（2026/12/01 改）：横に動かすとカレンダーが指についてきて、離したら次の月へ（画面幅の22%以上か勢い）か元に戻る。
   // 長押し（650ms）してからのドラッグは今までどおり複数日の選択。最初の8pxで縦か横かを決め、縦は普通にスクロール。
-  let gLock = null, gHist = [], gBusy = false;
+  let gLock = null, gHist = [], gBusy = false, gActive = false;   // gActive：日付マスで始まったタッチの途中（マスが描き直されても最後まで追う）
   function gridDrag(x, op, ms) {
     gridEl.style.transition = ms ? 'transform ' + ms + 'ms ease-out, opacity ' + ms + 'ms ease-out' : 'none';
     gridEl.style.transform = x ? 'translateX(' + x + 'px)' : '';
@@ -824,12 +824,13 @@
   function gridDragReset() { gridEl.style.transition = ''; gridEl.style.transform = ''; gridEl.style.opacity = ''; }
   gridEl.addEventListener('touchstart', e => {
     const t = e.changedTouches[0];
-    gLock = null; gHist = [[performance.now(), t.clientX]];
+    gLock = null; gHist = [[performance.now(), t.clientX]]; gActive = true; touchHold.grid = true;
     touchStartX = t.clientX; touchStartY = t.clientY;
     if (gBusy || e.touches.length !== 1) { gLock = 'x'; return; }
     startLongPress(t.clientX, t.clientY);
   }, { passive: true });
-  gridEl.addEventListener('touchmove', e => {
+  document.addEventListener('touchmove', e => {
+    if (!gActive) return;
     const t = e.changedTouches[0];
     if (isDragging || gLock === 'x') { moveLongPress(t.clientX, t.clientY, e); return; }
     const dx = t.clientX - touchStartX, dy = t.clientY - touchStartY;
@@ -860,8 +861,8 @@
     gridDrag(dir * w * 0.6, 0, 140);
     setTimeout(() => { try { gridDragReset(); moveMonth(dir < 0 ? 1 : -1); } finally { gBusy = false; } }, 150);
   }
-  gridEl.addEventListener('touchend', gridEnd, { passive: true });
-  gridEl.addEventListener('touchcancel', e => { if (gLock === 'h') { gridEnd(e); return; } clearTimeout(dragTimer); isDragging = false; updateDragHighlight(); });
+  document.addEventListener('touchend', e => { if (!gActive) return; gActive = false; touchHold.grid = false; flushHeldRender(); gridEnd(e); }, { passive: true });
+  document.addEventListener('touchcancel', e => { if (!gActive) return; gActive = false; touchHold.grid = false; flushHeldRender(); if (gLock === 'h') { gridEnd(e); return; } clearTimeout(dragTimer); isDragging = false; updateDragHighlight(); });
 
   // PCマウスでも長押しドラッグ対応
   gridEl.addEventListener('mousedown', e => { if (e.button === 0) startLongPress(e.clientX, e.clientY); });
@@ -886,9 +887,9 @@
       active = false;
       if (e.touches.length !== 1 || document.querySelector('.modal-bg.open, .confirm-bg.open')) return;
       cancelAnim();
-      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = performance.now(); lock = null; hist = [[st, sx]]; active = true;
+      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = performance.now(); lock = null; hist = [[st, sx]]; active = true; touchHold.day = true;
     }, { passive: true });
-    panel.addEventListener('touchmove', e => {
+    document.addEventListener('touchmove', e => {   // 予定一覧が描き直されても最後まで追う
       if (!active) return;
       const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (lock === null) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; lock = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v'; }
@@ -899,6 +900,7 @@
     }, { passive: false });
     const end = e => {
       if (!active) return; active = false;
+      touchHold.day = false; flushHeldRender();
       if (lock === 'v') return;
       const now = performance.now(), t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, w = window.innerWidth;
       if (lock === null) {
@@ -918,11 +920,18 @@
       set(0, 1, 160);
       animT = setTimeout(() => { set(0, 1, 0); animT = 0; }, 170);
     };
-    panel.addEventListener('touchend', end, { passive: true });
-    panel.addEventListener('touchcancel', end, { passive: true });
+    document.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('touchcancel', end, { passive: true });
   })();
 
+  // 指で触っている途中にマスや一覧を描き直すと、そのタッチが途中で切れて画面がずれたまま残る（天気の読み込みなど）。触っている間は描き直しを待つ
+  var touchHold = { grid: false, day: false, gridPending: false, dayPending: false };
+  function flushHeldRender() {
+    if (touchHold.gridPending && !touchHold.grid) { touchHold.gridPending = false; renderGrid(); }
+    if (touchHold.dayPending && !touchHold.day) { touchHold.dayPending = false; renderDayEvents(); }
+  }
   function renderGrid() {
+    if (touchHold.grid) { touchHold.gridPending = true; return; }
     const grid = document.getElementById('grid');
     grid.innerHTML = '';
     const first = new Date(curYear, curMonth - 1, 1);
@@ -1042,6 +1051,7 @@
   }
 
   function renderDayEvents() {
+    if (touchHold.day) { touchHold.dayPending = true; return; }
     renderWeatherBar();
     const parts = selectedDate.split('-');
     const w = ['日','月','火','水','木','金','土'][new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2])).getDay()];
@@ -1190,6 +1200,8 @@
   }
   window.addEventListener('popstate', () => {
     if (document.getElementById('confirmBg').classList.contains('open')) { closeConfirm(true); return; }
+    if (document.getElementById('searchBg').classList.contains('open')) { closeSearch(true); return; }
+    if (document.getElementById('taskModalBg').classList.contains('open')) { closeTaskModal(true); return; }
     if (document.getElementById('modalBg').classList.contains('open')) { closeModal(true); return; }
   });
   (function(){
@@ -1875,7 +1887,7 @@
     toggleEditTaskOpts();
     document.getElementById('taskModalBg').classList.add('open');
   }
-  function closeTaskModal() { document.getElementById('taskModalBg').classList.remove('open'); editTaskId = null; }
+  function closeTaskModal(fromPop) { document.getElementById('taskModalBg').classList.remove('open'); editTaskId = null; popModalHist('taskModalBg', fromPop); }
   function saveTaskEdit() {
     if (!editTaskId) return;
     const t = tasks.find(x => x.id === editTaskId);
@@ -1910,7 +1922,15 @@
     renderSearch();
     setTimeout(() => inp.focus(), 60);
   }
-  function closeSearch() { document.getElementById('searchBg').classList.remove('open'); }
+  function closeSearch(fromPop) { document.getElementById('searchBg').classList.remove('open'); popModalHist('searchBg', fromPop); }
+  // 検索・タスク編集もスマホの「戻る」で閉じる（ペンカレごと閉じないように。予定の画面と同じ）
+  var modalHist = {};
+  function pushModalHist(id) { if (!modalHist[id]) { try { history.pushState({ penX: id }, ''); modalHist[id] = true; } catch (e) {} } }
+  function popModalHist(id, fromPop) { if (modalHist[id]) { modalHist[id] = false; if (!fromPop) { try { history.back(); } catch (e) {} } } }
+  (function () {
+    const os = openSearch; openSearch = function () { os.apply(this, arguments); pushModalHist('searchBg'); };
+    const ot = openTaskModal; openTaskModal = function () { ot.apply(this, arguments); if (document.getElementById('taskModalBg').classList.contains('open')) pushModalHist('taskModalBg'); };
+  })();
   function renderSearch() {
     const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
     const box = document.getElementById('searchRes');
@@ -1966,7 +1986,7 @@
     closeSearch();
     if (curTab !== 'task') { taskOwner = owner; setTaskOwner(owner, false); switchTab('task', false); }
     else setTaskOwner(owner, false);
-    setTimeout(() => openTaskModal(id), 60);
+    setTimeout(() => openTaskModal(id), 250);   // 検索を閉じた「戻る」が済んでから開く
   }
 
   // ============================================================
