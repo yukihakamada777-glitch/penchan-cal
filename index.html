@@ -169,7 +169,8 @@
   .task-form .field { margin-bottom: 10px; }
   .task-form .field input[type="text"], .task-form .field input[type="date"], .task-form .field input[type="time"] { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid #2b3345; background: #0f1218; color: #fff; font-size: 15px; color-scheme: dark; }
   .task-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
-  .task-foot .add-btn { width: 46px; height: 46px; font-size: 26px; flex: none; }
+  .task-foot .add-btn { width: 50px; height: 50px; flex: none; }
+  .task-foot .add-btn svg { width: 23px; height: 23px; display: block; }
   .seg { display: flex; gap: 2px; padding: 2px; background: #0f1218; border: 1px solid #2b3345; border-radius: 10px; }
   .seg button { border: none; background: transparent; color: #8b96a9; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
   .seg button.active.both { background: #f57c00; color: #fff; }
@@ -312,7 +313,7 @@
           <label><input type="checkbox" id="tNotify"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>LINE通知</label>
         </div>
       </div>
-      <button type="button" class="add-btn" onclick="addTask()" aria-label="タスクを追加">＋</button>
+      <button type="button" class="add-btn" onclick="addTask()" aria-label="タスクを保存" title="タスクを保存"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
     </div>
   </div>
   <div class="swipe-dots" id="swipeDots"><span></span><span></span><span></span></div>
