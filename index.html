@@ -85,6 +85,7 @@
   .add-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: #fff; color: #131824; border: none; border-radius: 50%; font-size: 20px; line-height: 1; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
   .add-btn:active { background: #dce3ee; }
   .add-btn svg { width: 20px; height: 20px; display: block; }
+  .task-foot .add-btn svg { width: 23px; height: 23px; }
   .ev-item { display: flex; justify-content: space-between; align-items: center; background: #1a2030; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; border-left: 4px solid #e91e63; }
   .ev-item.editable { cursor: pointer; }
   .ev-item.editable:active { background: #232b40; }
@@ -314,7 +315,7 @@
           <label><input type="checkbox" id="tNotify"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>LINE通知</label>
         </div>
       </div>
-      <button type="button" class="add-btn" onclick="addTask()" aria-label="タスクを追加" title="タスクを追加"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button type="button" class="add-btn" onclick="addTask()" aria-label="タスクを保存" title="タスクを保存"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
     </div>
   </div>
   <div id="taskList"><div class="empty"><span class="waddle">🐧</span> 読み込み中ペン…</div></div>
