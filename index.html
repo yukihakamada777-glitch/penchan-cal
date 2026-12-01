@@ -12,8 +12,9 @@
   header { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: linear-gradient(135deg, #141821, #1b202c); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
   header h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: .5px; }
   .nav { display: flex; align-items: center; gap: 5px; }
-  .nav button { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 4px 9px; font-size: 12px; cursor: pointer; }
+  .nav button { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 30px; }
   .nav button:active { background: rgba(255,255,255,.28); }
+  .nav-ico { width: 16px; height: 16px; display: block; }
   .dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 10px; padding: 3px 0; background: #121722; color: #9aa6b8; }
   .dow div:first-child { color: #ff7b7b; }
   .dow div:last-child { color: #6bc5ff; }
@@ -73,7 +74,8 @@
   .confirm-title { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
   .confirm-msg { font-size: 13px; color: #c4cddc; line-height: 1.5; margin-bottom: 16px; word-break: break-all; }
   .confirm-actions { display: flex; gap: 8px; }
-  .confirm-actions button { flex: 1; padding: 10px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .confirm-actions button { flex: 1; height: 42px; padding: 0 12px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .confirm-actions button svg { width: 19px; height: 19px; display: block; flex: none; }
   .btn-del { background: #e53935; color: #fff; }
   .empty { color: #77819a; font-size: 12px; text-align: center; padding: 6px 0 4px; }
   .retry-btn { margin-top: 10px; background: #fff; color: #131824; border: none; border-radius: 10px; padding: 8px 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
@@ -100,6 +102,7 @@
   input[type="checkbox"] { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; margin: 0 2px 0 0; flex: none; border: 1.5px solid rgba(255,255,255,.45); border-radius: 4px; background: transparent; cursor: pointer; display: inline-grid; place-content: center; vertical-align: middle; transition: background .15s, border-color .15s; }
   input[type="checkbox"]:checked { background: #fff; border-color: #fff; }
   input[type="checkbox"]:checked::after { content: ""; width: 4px; height: 8px; border: solid #131824; border-width: 0 2px 2px 0; transform: rotate(45deg) translate(-0.5px, -0.5px); }
+  .opt-ico { width: 14px; height: 14px; display: inline-block; flex: none; opacity: .82; }
   .mini-opt { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 12px; color: #9aa6b8; }
   .mini-opt label { display: flex; align-items: center; gap: 4px; cursor: pointer; margin: 0; }
   .mini-opt select { padding: 4px 8px; border-radius: 6px; border: 1px solid #2b3345; background: #0f1218; color: #eef1f6; font-size: 12px; }
@@ -203,9 +206,9 @@
 <header>
   <h1 id="monthLabel">🐧 ペンちゃん</h1>
   <div class="nav">
-    <button onclick="moveMonth(-1)">◀</button>
+    <button onclick="moveMonth(-1)" aria-label="前の月" title="前の月"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
     <button class="today-btn" onclick="goToday()" aria-label="今日" title="今日"><svg class="today-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/><text id="todayNum" x="12" y="18.6" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,'Segoe UI',sans-serif">1</text></svg></button>
-    <button onclick="moveMonth(1)">▶</button>
+    <button onclick="moveMonth(1)" aria-label="次の月" title="次の月"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
   </div>
 </header>
 <div class="tabs">
@@ -235,10 +238,10 @@
         <button class="yuki" data-o="yuki" onclick="setTaskOwner('yuki')">ゆうき</button>
         <button class="miki" data-o="miki" onclick="setTaskOwner('miki')">みき</button>
       </div>
-      <label class="due-field">締切 <input type="date" id="tDue"><input type="time" id="tDueTime" aria-label="締切の時刻（なくてもよい）"></label>
+      <label class="due-field" title="締切"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><input type="date" id="tDue" aria-label="締切の日付"><input type="time" id="tDueTime" aria-label="締切の時刻（なくてもよい）"></label>
     </div>
     <div class="task-more">
-      <label><input type="checkbox" id="tRemOn" onchange="toggleTaskOpts()"> リマインダー</label>
+      <label><input type="checkbox" id="tRemOn" onchange="toggleTaskOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>リマインダー</label>
       <select id="tRemMin" onchange="toggleTaskOpts()" style="display:none">
         <option value="10">10分前</option>
         <option value="30">30分前</option>
@@ -251,7 +254,7 @@
         <input type="number" id="tRemVal" min="1" max="10080" value="15" style="width:58px;">
         <select id="tRemUnit"><option value="1">分前</option><option value="60">時間前</option><option value="1440">日前</option></select>
       </span>
-      <label><input type="checkbox" id="tNotify"> LINEに通知する</label>
+      <label><input type="checkbox" id="tNotify"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>LINE通知</label>
     </div>
   </div>
   <div class="swipe-dots" id="swipeDots"><span></span><span></span><span></span></div>
@@ -263,13 +266,13 @@
     <div class="confirm-title">🐧 削除の確認</div>
     <div class="confirm-msg" id="confirmMsg"></div>
     <div class="confirm-actions" id="confirmActionsSingle">
-      <button class="btn-cancel" onclick="closeConfirm()">キャンセル</button>
-      <button class="btn-del" id="confirmOk">削除する</button>
+      <button class="btn-cancel" onclick="closeConfirm()" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="btn-del" id="confirmOk" aria-label="削除する" title="削除する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
     </div>
     <div class="confirm-actions" id="confirmActionsRecur" style="display:none;flex-direction:column;gap:8px;">
-      <button class="btn-del" id="confirmOne" style="background:#f59e0b;">この1回だけ削除</button>
-      <button class="btn-del" id="confirmAll">繰り返しを全部削除</button>
-      <button class="btn-cancel" onclick="closeConfirm()">キャンセル</button>
+      <button class="btn-del" id="confirmOne" style="background:#f59e0b;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>この1回だけ</button>
+      <button class="btn-del" id="confirmAll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>全部削除</button>
+      <button class="btn-cancel" onclick="closeConfirm()" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
   </div>
 </div>
@@ -293,7 +296,7 @@
       <div class="field"><label>終了</label><input type="time" id="fEnd" value="13:00"></div>
     </div>
     <div class="mini-opt" style="flex-wrap:wrap;">
-      <label><input type="checkbox" id="fRemOn" checked onchange="toggleMiniOpts()"> リマインダー</label>
+      <label><input type="checkbox" id="fRemOn" checked onchange="toggleMiniOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>リマインダー</label>
       <select id="fRemMin" onchange="toggleMiniOpts()">
         <option value="10">10分前</option>
         <option value="30">30分前</option>
@@ -308,7 +311,7 @@
       </span>
     </div>
     <div class="mini-opt">
-      <label><input type="checkbox" id="fRecOn" onchange="toggleMiniOpts()"> 繰り返し</label>
+      <label><input type="checkbox" id="fRecOn" onchange="toggleMiniOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>繰り返し</label>
       <select id="fRecur" style="display:none">
         <option value="daily">毎日</option>
         <option value="weekly">毎週</option>
@@ -319,7 +322,7 @@
       </select>
     </div>
     <div class="mini-opt">
-      <label><input type="checkbox" id="fNotify"> LINEグループに通知する</label>
+      <label><input type="checkbox" id="fNotify"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>LINEグループに通知</label>
     </div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal()" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
