@@ -1154,7 +1154,7 @@
   // 左右スワイプでカレンダー⇔タスクを切り替え（カレンダーの日付マスの上は今までどおり月送り）
   function playTabAnim(t) {
     const els = t === 'task' ? [document.getElementById('taskView')] : [document.getElementById('grid'), document.querySelector('.panel')];
-    const cls = t === 'task' ? 'tab-in-r' : 'tab-in-l';
+    const cls = t === 'task' ? 'tab-in-l' : 'tab-in-r';   // 指の動きと同じ向きに入ってくる
     els.forEach(el => { if (!el) return; el.classList.remove('tab-in-r', 'tab-in-l'); void el.offsetWidth; el.classList.add(cls); });
   }
   (function setupTabSwipe() {
@@ -1171,8 +1171,9 @@
       const t = e.changedTouches[0];
       const dx = t.clientX - sx, dy = t.clientY - sy;
       if (Date.now() - st > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-      if (dx < 0 && curTab === 'cal') { switchTab('task'); playTabAnim('task'); }
-      else if (dx > 0 && curTab === 'task') { switchTab('cal'); playTabAnim('cal'); }
+      // 右スワイプ→タスク、左スワイプ→カレンダー（2026/12/01 袴田さんの希望で向きを逆に）
+      if (dx > 0 && curTab === 'cal') { switchTab('task'); playTabAnim('task'); }
+      else if (dx < 0 && curTab === 'task') { switchTab('cal'); playTabAnim('cal'); }
     }, { passive: true });
   })();
   try { const c = JSON.parse(localStorage.getItem(TASK_CACHE) || 'null'); if (Array.isArray(c)) { tasks = c; updateBadge(); } } catch (e) {}
