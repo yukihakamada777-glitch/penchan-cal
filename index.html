@@ -429,7 +429,7 @@
       <input type="search" id="searchInput" placeholder="予定・タスクを検索…" oninput="renderSearch()">
       <button class="icon-btn" onclick="closeSearch()" aria-label="閉じる" style="height:40px;width:40px;flex:none;"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    <div class="search-res" id="searchRes"><div class="empty">キーワードを入れると予定とタスクを探すペン</div></div>
+    <div class="search-res" id="searchRes"></div>
   </div>
 </div>
 <script>
@@ -1855,7 +1855,7 @@
   function renderSearch() {
     const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
     const box = document.getElementById('searchRes');
-    if (!q) { box.innerHTML = '<div class="empty">キーワードを入れると予定とタスクを探すペン</div>'; return; }
+    if (!q) { box.innerHTML = ''; return; }
     const seen = {}, evHits = [];
     Object.keys(monthCache).forEach(k => {
       if (!Array.isArray(monthCache[k])) return;
