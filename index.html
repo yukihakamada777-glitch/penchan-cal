@@ -149,6 +149,10 @@
   .task-done-toggle { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: none; color: #8b96a9; font-size: 12px; font-weight: 600; padding: 12px 2px 8px; cursor: pointer; }
   .task-done-toggle svg { width: 12px; height: 12px; transition: transform .15s; }
   .task-done-toggle.open svg { transform: rotate(180deg); }
+  @keyframes tabInR { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes tabInL { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+  .tab-in-r { animation: tabInR .2s ease-out; }
+  .tab-in-l { animation: tabInL .2s ease-out; }
   .ev-pill.task { background: transparent; border: 1px solid #8e24aa; color: #e6c8f0; }
   .ev-pill.task.yuki { border-color: #1e88e5; color: #bcdcff; }
   .ev-pill.task.miki { border-color: #e91e63; color: #ffc1d6; }
@@ -1146,6 +1150,31 @@
     });
   }
   document.getElementById('tTitle').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTask(); } });
+
+  // 左右スワイプでカレンダー⇔タスクを切り替え（カレンダーの日付マスの上は今までどおり月送り）
+  function playTabAnim(t) {
+    const els = t === 'task' ? [document.getElementById('taskView')] : [document.getElementById('grid'), document.querySelector('.panel')];
+    const cls = t === 'task' ? 'tab-in-r' : 'tab-in-l';
+    els.forEach(el => { if (!el) return; el.classList.remove('tab-in-r', 'tab-in-l'); void el.offsetWidth; el.classList.add(cls); });
+  }
+  (function setupTabSwipe() {
+    let sx = 0, sy = 0, st = 0, active = false;
+    const blocked = el => !!(el && el.closest && el.closest('#grid, .modal-bg, .confirm-bg, input, textarea, select'));
+    const modalOpen = () => !!document.querySelector('.modal-bg.open, .confirm-bg.open');
+    document.addEventListener('touchstart', e => {
+      active = false;
+      if (e.touches.length !== 1 || modalOpen() || blocked(e.target)) return;
+      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); active = true;
+    }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (!active) return; active = false;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Date.now() - st > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
+      if (dx < 0 && curTab === 'cal') { switchTab('task'); playTabAnim('task'); }
+      else if (dx > 0 && curTab === 'task') { switchTab('cal'); playTabAnim('cal'); }
+    }, { passive: true });
+  })();
   try { const c = JSON.parse(localStorage.getItem(TASK_CACHE) || 'null'); if (Array.isArray(c)) { tasks = c; updateBadge(); } } catch (e) {}
   try { if (localStorage.getItem('penchan_tab') === 'task') switchTab('task'); } catch (e) {}
 </script>
