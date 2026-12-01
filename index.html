@@ -105,27 +105,53 @@
   .modal-actions button { flex: 1; padding: 12px; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; }
   .btn-cancel { background: #2b3345; color: #fff; }
   .btn-save { background: #1e88e5; color: #fff; }
-  /* タスクボード（2026/12/01） */
-  .tabs { display: flex; gap: 6px; padding: 6px 12px; background: #121722; }
-  .tab { flex: 1; padding: 7px 0; border: none; border-radius: 10px; background: rgba(255,255,255,.06); color: #9aa6b8; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .tab.active { background: #1e88e5; color: #fff; }
+  /* タスクボード（2026/12/01 改） */
+  .tabs { display: flex; gap: 4px; margin: 8px 12px; padding: 3px; background: #121722; border: 1px solid #222a3a; border-radius: 12px; }
+  .tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 0; border: none; border-radius: 9px; background: transparent; color: #8b96a9; font-size: 13px; font-weight: 600; letter-spacing: .02em; cursor: pointer; transition: background .15s, color .15s; }
+  .tab svg { width: 15px; height: 15px; }
+  .tab.active { background: #1f2a3e; color: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .tab .badge { min-width: 18px; padding: 0 5px; height: 18px; border-radius: 9px; background: #e53935; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
   body.tasks-mode .dow, body.tasks-mode #grid, body.tasks-mode .panel, body.tasks-mode .nav { display: none; }
-  #taskView { display: none; padding: 12px 12px 40px; }
+  #taskView { display: none; padding: 4px 12px 40px; }
   body.tasks-mode #taskView { display: block; }
-  .task-add { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
-  .task-add input { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #2b3345; background: #0f1218; color: #fff; font-size: 16px; }
-  .task-owner { margin-bottom: 14px; }
-  .task-item { display: flex; align-items: center; gap: 10px; background: #1a2030; padding: 10px 12px; border-radius: 12px; margin-bottom: 8px; border-left: 4px solid #8e24aa; }
-  .task-item.yuki { border-left-color: #1e88e5; }
-  .task-item.miki { border-left-color: #e91e63; }
-  .task-check { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #5b6680; flex: none; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 14px; font-weight: 800; cursor: pointer; background: transparent; padding: 0; }
-  .task-item.done { opacity: .7; }
-  .task-item.done .task-check { background: #43a047; border-color: #43a047; }
-  .task-item.done .task-title { text-decoration: line-through; color: #77819a; }
+  .task-form { background: #131824; border: 1px solid #222a3a; border-radius: 14px; padding: 12px; margin-bottom: 16px; }
+  .task-add { display: flex; gap: 8px; align-items: center; }
+  .task-add input[type="text"] { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #2b3345; background: #0f1218; color: #fff; font-size: 16px; }
+  .task-opts { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .seg { display: flex; gap: 2px; padding: 2px; background: #0f1218; border: 1px solid #2b3345; border-radius: 10px; }
+  .seg button { border: none; background: transparent; color: #8b96a9; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+  .seg button.active.both { background: #8e24aa; color: #fff; }
+  .seg button.active.yuki { background: #1e88e5; color: #fff; }
+  .seg button.active.miki { background: #e91e63; color: #fff; }
+  .due-field { display: flex; align-items: center; gap: 6px; color: #8b96a9; font-size: 12px; }
+  .due-field input { padding: 6px 8px; border-radius: 8px; border: 1px solid #2b3345; background: #0f1218; color: #eef1f6; font-size: 14px; color-scheme: dark; }
+  .task-section { font-size: 11px; font-weight: 700; color: #8b96a9; letter-spacing: .06em; margin: 4px 2px 8px; }
+  .task-item { display: flex; align-items: center; gap: 12px; background: #161c29; padding: 11px 12px; border-radius: 12px; margin-bottom: 6px; border: 1px solid #1f2738; }
+  .task-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #4a5570; flex: none; display: flex; align-items: center; justify-content: center; color: #fff; cursor: pointer; background: transparent; padding: 0; transition: background .15s, border-color .15s; }
+  .task-check svg { width: 13px; height: 13px; opacity: 0; }
+  .task-item.yuki .task-check { border-color: #1e88e5; }
+  .task-item.miki .task-check { border-color: #e91e63; }
+  .task-item.both .task-check { border-color: #8e24aa; }
+  .task-item.done .task-check { background: #3b4458; border-color: #3b4458; }
+  .task-item.done .task-check svg { opacity: 1; }
+  .task-item.done .task-title { text-decoration: line-through; color: #6b7487; }
   .task-body { flex: 1; min-width: 0; }
-  .task-title { font-size: 14px; word-break: break-all; }
-  .task-meta { font-size: 10px; color: #9aa6b8; margin-top: 2px; }
-  .task-done-toggle { width: 100%; background: none; border: none; color: #9aa6b8; font-size: 12px; padding: 10px 0 8px; cursor: pointer; }
+  .task-title { font-size: 14px; line-height: 1.4; word-break: break-all; }
+  .task-meta { display: flex; gap: 8px; align-items: center; font-size: 11px; color: #8b96a9; margin-top: 3px; }
+  .owner-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: 1px; }
+  .owner-dot.yuki { background: #1e88e5; } .owner-dot.miki { background: #e91e63; } .owner-dot.both { background: #8e24aa; }
+  .due { padding: 1px 7px; border-radius: 6px; background: #1f2738; color: #b7c0d0; }
+  .due.over { background: rgba(229,57,53,.18); color: #ff8a80; font-weight: 700; }
+  .due.today { background: rgba(255,152,0,.18); color: #ffb74d; font-weight: 700; }
+  .task-del { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border: none; background: transparent; color: #6b7487; border-radius: 8px; cursor: pointer; }
+  .task-del:active { background: rgba(255,107,107,.15); color: #ff7b7b; }
+  .task-del svg { width: 16px; height: 16px; }
+  .task-done-toggle { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: none; color: #8b96a9; font-size: 12px; font-weight: 600; padding: 12px 2px 8px; cursor: pointer; }
+  .task-done-toggle svg { width: 12px; height: 12px; transition: transform .15s; }
+  .task-done-toggle.open svg { transform: rotate(180deg); }
+  .ev-pill.task { background: transparent; border: 1px solid #8e24aa; color: #e6c8f0; }
+  .ev-pill.task.yuki { border-color: #1e88e5; color: #bcdcff; }
+  .ev-pill.task.miki { border-color: #e91e63; color: #ffc1d6; }
 </style>
 </head>
 <body>
@@ -139,8 +165,8 @@
   </div>
 </header>
 <div class="tabs">
-  <button class="tab active" id="tabCal" onclick="switchTab('cal')">📅 カレンダー</button>
-  <button class="tab" id="tabTask" onclick="switchTab('task')">✅ タスク</button>
+  <button class="tab active" id="tabCal" onclick="switchTab('cal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダー</button>
+  <button class="tab" id="tabTask" onclick="switchTab('task')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>タスク<span class="badge" id="taskBadge" style="display:none"></span></button>
 </div>
 <div class="dow"><div>日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div>土</div></div>
 <div class="grid" id="grid"></div>
@@ -154,14 +180,19 @@
   <div id="eventList"><div class="empty"><span class="waddle">🐧</span> 読み込み中ペン…</div></div>
 </div>
 <div id="taskView">
-  <div class="task-add">
-    <input type="text" id="tTitle" placeholder="やること（例：牛乳を買う）" enterkeyhint="done" maxlength="100">
-    <button class="add-btn" onclick="addTask()" aria-label="タスクを追加">＋</button>
-  </div>
-  <div class="owner-btns task-owner">
-    <div class="owner-btn active both" id="to-both" onclick="setTaskOwner('both')">ふたり</div>
-    <div class="owner-btn yuki" id="to-yuki" onclick="setTaskOwner('yuki')">ゆうき</div>
-    <div class="owner-btn miki" id="to-miki" onclick="setTaskOwner('miki')">みき</div>
+  <div class="task-form">
+    <div class="task-add">
+      <input type="text" id="tTitle" placeholder="やることを書くペン" enterkeyhint="done" maxlength="100">
+      <button class="add-btn" onclick="addTask()" aria-label="タスクを追加">＋</button>
+    </div>
+    <div class="task-opts">
+      <div class="seg" id="tOwnerSeg">
+        <button class="active both" data-o="both" onclick="setTaskOwner('both')">ふたり</button>
+        <button class="yuki" data-o="yuki" onclick="setTaskOwner('yuki')">ゆうき</button>
+        <button class="miki" data-o="miki" onclick="setTaskOwner('miki')">みき</button>
+      </div>
+      <label class="due-field">締切 <input type="date" id="tDue"></label>
+    </div>
   </div>
   <div id="taskList"><div class="empty"><span class="waddle">🐧</span> 読み込み中ペン…</div></div>
 </div>
@@ -681,7 +712,7 @@
         const maxSingle = Math.max(1, 3 - maxLanesPerCol[colIdx]);
         singleEvs.slice(0, maxSingle).forEach(e => {
           const p = document.createElement('div');
-          const cls = isUserBday(e) ? ' bday' : (e.kind==='holiday' ? ' holiday' : (e.kind==='season' ? ' season' : (e.kind==='penguin' ? ' penguin' : (' ' + (e.owner || 'both')))));
+          const cls = isUserBday(e) ? ' bday' : (e.kind==='holiday' ? ' holiday' : (e.kind==='season' ? ' season' : (e.kind==='penguin' ? ' penguin' : (e.kind==='task' ? ' task ' + (e.owner || 'both') : (' ' + (e.owner || 'both'))))));
           p.className = 'ev-pill' + cls + (String(e.id).indexOf('tmp_') === 0 ? ' pending' : '');
           p.textContent = (isUserBday(e) && e.title.indexOf('🎂') < 0 ? '🎂' : '') + e.title;
           cell.appendChild(p);
@@ -733,9 +764,12 @@
       const sd = isMulti ? e.startDate.slice(5).replace('-','/') : '';
       const ed = isMulti ? e.endDate.slice(5).replace('-','/') : '';
       const timeStr = isMulti ? (e.allDay ? sd + '〜' + ed + ' 終日' : sd + ' ' + e.startTime + ' 〜 ' + ed + ' ' + e.endTime) : (e.allDay ? '終日' : e.startTime + ' 〜 ' + e.endTime);
-      const subText = e.kind==='holiday' ? '日本の祝日' : (e.kind==='season' ? '季節の行事' : (e.kind==='penguin' ? 'ペンギンにまつわる日' : ('[' + ownerLabel + '] ' + timeStr)));
+      const subText = e.kind==='holiday' ? '日本の祝日' : (e.kind==='season' ? '季節の行事' : (e.kind==='penguin' ? 'ペンギンにまつわる日' : (e.kind==='task' ? '[' + ownerLabel + '] タスクの締切' : ('[' + ownerLabel + '] ' + timeStr))));
       div.innerHTML = '<div><div class="ev-time">' + subText + '</div><div class="ev-name">' + esc(e.title) + '</div></div>';
-      if (e.id && String(e.id).indexOf('tmp_') !== 0) {
+      if (e.kind === 'task') {
+        div.classList.add('editable');
+        div.onclick = () => switchTab('task');
+      } else if (e.id && String(e.id).indexOf('tmp_') !== 0) {
         div.classList.add('editable');
         div.onclick = () => openEditModal(e);
         const acts = document.createElement('div');
@@ -982,23 +1016,34 @@
   });
   loadMonth(true);
   // ============================================================
-  // タスクボード（ふたりのToDo）2026/12/01
+  // タスクボード（ふたりのToDo）2026/12/01 改：締切・カレンダー表示
   // ============================================================
   let curTab = 'cal', taskOwner = 'both', tasks = [], showDone = false;
   const TASK_CACHE = 'penchan_tasks_v1';
   const OWNER_LABEL = { yuki: 'ゆうき', miki: 'みき', both: 'ふたり' };
+  const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+  const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  const ICON_CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+  function todayStr() { return fmtDate(new Date()); }
+  function dueText(d) {
+    if (!d) return '';
+    const p = d.split('-').map(Number);
+    const w = ['日','月','火','水','木','金','土'][new Date(p[0], p[1]-1, p[2]).getDay()];
+    return p[1] + '/' + p[2] + '（' + w + '）';
+  }
   function switchTab(t) {
     curTab = t;
     document.body.classList.toggle('tasks-mode', t === 'task');
     document.getElementById('tabCal').classList.toggle('active', t === 'cal');
     document.getElementById('tabTask').classList.toggle('active', t === 'task');
     try { localStorage.setItem('penchan_tab', t); } catch (e) {}
+    window.scrollTo(0, 0);
     if (t === 'task') { document.getElementById('monthLabel').textContent = '🐧 ふたりのタスク'; loadTasks(); }
-    else { loadMonth(); }
+    else { syncTaskPills(); loadMonth(); }
   }
   function setTaskOwner(o) {
     taskOwner = o;
-    ['both','yuki','miki'].forEach(k => document.getElementById('to-' + k).classList.toggle('active', k === o));
+    document.querySelectorAll('#tOwnerSeg button').forEach(b => b.classList.toggle('active', b.dataset.o === o));
   }
   function taskApi(body) {
     if (!API_KEY) return Promise.reject(new Error('nokey'));
@@ -1017,42 +1062,78 @@
   function setTasks(list) {
     tasks = Array.isArray(list) ? list : [];
     try { localStorage.setItem(TASK_CACHE, JSON.stringify(tasks)); } catch (e) {}
-    renderTasks();
+    renderTasks(); updateBadge();
+  }
+  // 期限切れ・今日締切の数をタブに出す
+  function updateBadge() {
+    const t = todayStr();
+    const n = tasks.filter(x => !x.done && x.due && x.due <= t).length;
+    const b = document.getElementById('taskBadge');
+    b.textContent = n; b.style.display = n ? 'inline-block' : 'none';
+  }
+  // カレンダーの手元のデータにある締切表示を、今のタスクで作り直す（読み直しなしで反映）
+  function syncTaskPills() {
+    Object.keys(monthCache).forEach(k => { monthCache[k] = (monthCache[k] || []).filter(e => e.kind !== 'task'); });
+    tasks.forEach(t => {
+      if (t.done || !t.due) return;
+      const p = t.due.split('-').map(Number);
+      const key = ymKey(p[0], p[1]);
+      if (!monthCache[key]) return;
+      monthCache[key].push({ id: 'task:' + t.id, taskId: t.id, kind: 'task', owner: t.owner || 'both', title: t.title, allDay: true, date: t.due, startDate: t.due, endDate: t.due, startTime: '', endTime: '' });
+    });
+  }
+  function sortOpen(list) {
+    return list.slice().sort((a, b) => {
+      const da = a.due || '9999-99-99', db = b.due || '9999-99-99';
+      if (da !== db) return da < db ? -1 : 1;
+      return (b.createdAt || 0) - (a.createdAt || 0);
+    });
   }
   function taskHtml(t) {
     const o = OWNER_LABEL[t.owner] ? t.owner : 'both';
+    const today = todayStr();
+    let due = '';
+    if (t.due) {
+      const cls = t.done ? '' : (t.due < today ? ' over' : (t.due === today ? ' today' : ''));
+      const label = t.done ? dueText(t.due) : (t.due < today ? '期限切れ ' + dueText(t.due) : (t.due === today ? '今日まで' : dueText(t.due) + 'まで'));
+      due = '<span class="due' + cls + '">' + label + '</span>';
+    }
     return '<div class="task-item ' + o + (t.done ? ' done' : '') + '">' +
-      '<button class="task-check" onclick="toggleTask(\'' + t.id + '\')" aria-label="完了">' + (t.done ? '✓' : '') + '</button>' +
-      '<div class="task-body"><div class="task-title">' + esc(t.title) + '</div><div class="task-meta">' + OWNER_LABEL[o] + '</div></div>' +
-      '<button class="del-btn" onclick="delTask(\'' + t.id + '\')" aria-label="削除">🗑</button></div>';
+      '<button class="task-check" onclick="toggleTask(\'' + t.id + '\')" aria-label="完了">' + ICON_CHECK + '</button>' +
+      '<div class="task-body"><div class="task-title">' + esc(t.title) + '</div>' +
+      '<div class="task-meta"><span><span class="owner-dot ' + o + '"></span>' + OWNER_LABEL[o] + '</span>' + due + '</div></div>' +
+      '<button class="task-del" onclick="delTask(\'' + t.id + '\')" aria-label="削除">' + ICON_TRASH + '</button></div>';
   }
   function renderTasks() {
     const el = document.getElementById('taskList');
-    const open = tasks.filter(t => !t.done).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const open = sortOpen(tasks.filter(t => !t.done));
     const done = tasks.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
-    let html = open.length ? open.map(taskHtml).join('') : '<div class="empty">やることは全部終わったペン🎉</div>';
+    let html = '<div class="task-section">やること ' + open.length + '件</div>';
+    html += open.length ? open.map(taskHtml).join('') : '<div class="empty">やることは全部終わったペン。</div>';
     if (done.length) {
-      html += '<button class="task-done-toggle" onclick="showDone=!showDone;renderTasks()">完了済み（' + done.length + '） ' + (showDone ? '▲' : '▼') + '</button>';
+      html += '<button class="task-done-toggle' + (showDone ? ' open' : '') + '" onclick="showDone=!showDone;renderTasks()">完了済み ' + done.length + '件 ' + ICON_CHEV + '</button>';
       if (showDone) html += done.map(taskHtml).join('');
     }
     el.innerHTML = html;
   }
   function addTask() {
     const inp = document.getElementById('tTitle');
+    const dueEl = document.getElementById('tDue');
     const title = inp.value.trim();
+    const due = dueEl.value || '';
     if (!title) { toast('やることを書いてほしいペン'); return; }
-    inp.value = '';
-    const tmp = { id: 'tmp' + Date.now(), title: title, owner: taskOwner, done: false, createdAt: Date.now(), doneAt: 0 };
+    inp.value = ''; dueEl.value = '';
+    const tmp = { id: 'tmp' + Date.now(), title: title, owner: taskOwner, done: false, createdAt: Date.now(), doneAt: 0, due: due };
     tasks.unshift(tmp); renderTasks();
-    taskApi({ api: 'task_save', title: title, owner: taskOwner })
+    taskApi({ api: 'task_save', title: title, owner: taskOwner, due: due })
       .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); toast('タスクを追加したペン'); })
-      .catch(() => { tasks = tasks.filter(t => t.id !== tmp.id); renderTasks(); inp.value = title; toast('追加できなかったペン…'); });
+      .catch(() => { tasks = tasks.filter(t => t.id !== tmp.id); renderTasks(); inp.value = title; dueEl.value = due; toast('追加できなかったペン…'); });
   }
   function toggleTask(id) {
     const t = tasks.find(x => x.id === id); if (!t || id.indexOf('tmp') === 0) return;
     const next = !t.done; t.done = next; t.doneAt = next ? Date.now() : 0; renderTasks();
     taskApi({ api: 'task_save', id: id, done: next })
-      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); if (next) toast('おつかれさまペン🐧'); })
+      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); if (next) toast('おつかれさまペン'); })
       .catch(() => { t.done = !next; renderTasks(); toast('保存できなかったペン…'); });
   }
   function delTask(id) {
@@ -1065,6 +1146,7 @@
     });
   }
   document.getElementById('tTitle').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTask(); } });
+  try { const c = JSON.parse(localStorage.getItem(TASK_CACHE) || 'null'); if (Array.isArray(c)) { tasks = c; updateBadge(); } } catch (e) {}
   try { if (localStorage.getItem('penchan_tab') === 'task') switchTab('task'); } catch (e) {}
 </script>
 </body>
