@@ -159,10 +159,10 @@
   .task-done-toggle { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: none; color: #8b96a9; font-size: 12px; font-weight: 600; padding: 12px 2px 8px; cursor: pointer; }
   .task-done-toggle svg { width: 12px; height: 12px; transition: transform .15s; }
   .task-done-toggle.open svg { transform: rotate(180deg); }
-  @keyframes tabInR { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
-  @keyframes tabInL { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
-  .tab-in-r { animation: tabInR .2s ease-out; }
-  html, body { overscroll-behavior-x: none; }   /* 横スライドでブラウザの「戻る」が動かないように */
+  @keyframes tabInR { from { opacity: .15; transform: translateX(44px); } to { opacity: 1; transform: none; } }
+  @keyframes tabInL { from { opacity: .15; transform: translateX(-44px); } to { opacity: 1; transform: none; } }
+  .tab-in-r { animation: tabInR .24s cubic-bezier(.22,1,.36,1); will-change: transform, opacity; }
+  html, body { overscroll-behavior-x: none; overflow-x: clip; }   /* 横スライドでブラウザの「戻る」や横スクロールが出ないように */
   .panel, #taskView, .tabs, .grid, .seg { touch-action: pan-y; }
   /* スイッチ：指についてくる選択中の印 */
   .tabs, .seg { position: relative; }
@@ -173,19 +173,19 @@
   .sw-drag > .tab, .sw-drag > button { transition: color .1s; }
   .sw-drag > .sw-hot { color: #fff !important; }
   .sw-drag > button:not(.sw-hot) { color: #8b96a9 !important; }
-  /* ペンギンの日：🐧が横に滑っていく（操作の邪魔をしない） */
-  .peng-slide { position: fixed; left: 0; font-size: 26px; z-index: 98; pointer-events: none; animation: pengSlide 3.4s linear forwards; }
+  /* ペンギンの日：左向きの🐧が顔の向き（右→左）に横に滑っていく（操作の邪魔をしない） */
+  .peng-slide { position: fixed; left: 0; font-size: 26px; z-index: 98; pointer-events: none; transform: translateX(calc(100vw + 60px)); animation: pengSlide 3.4s linear both; }
   @keyframes pengSlide {
-    0% { transform: translateX(-60px) rotate(-8deg); }
-    25% { transform: translateX(calc(25vw - 15px)) rotate(8deg); }
-    50% { transform: translateX(calc(50vw - 15px)) rotate(-8deg); }
-    75% { transform: translateX(calc(75vw - 15px)) rotate(8deg); }
-    100% { transform: translateX(calc(100vw + 60px)) rotate(-8deg); }
+    0% { transform: translateX(calc(100vw + 60px)) rotate(8deg); }
+    25% { transform: translateX(calc(75vw - 15px)) rotate(-8deg); }
+    50% { transform: translateX(calc(50vw - 15px)) rotate(8deg); }
+    75% { transform: translateX(calc(25vw - 15px)) rotate(-8deg); }
+    100% { transform: translateX(-60px) rotate(8deg); }
   }
   .swipe-dots { display: flex; justify-content: center; gap: 6px; margin: 2px 0 10px; }
   .swipe-dots span { width: 6px; height: 6px; border-radius: 50%; background: #2b3345; transition: background .15s, width .15s; }
   .swipe-dots span.on { width: 16px; border-radius: 3px; background: #8b96a9; }
-  .tab-in-l { animation: tabInL .2s ease-out; }
+  .tab-in-l { animation: tabInL .24s cubic-bezier(.22,1,.36,1); will-change: transform, opacity; }
   .ev-pill.task { background: transparent; border: 1px solid #8e24aa; color: #e6c8f0; }
   .ev-pill.task.yuki { border-color: #1e88e5; color: #bcdcff; }
   .ev-pill.task.miki { border-color: #e91e63; color: #ffc1d6; }
@@ -759,16 +759,16 @@
     const panel = document.querySelector('.panel');
     const els = () => [document.getElementById('eventList'), document.getElementById('selectedLabel')];
     const set = (x, op, ms) => els().forEach(el => { el.style.transition = ms ? 'transform ' + ms + 'ms ease-out, opacity ' + ms + 'ms ease-out' : 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; el.style.opacity = op === 1 ? '' : String(op); });
-    let sx = 0, sy = 0, lock = null, hist = [], active = false, busy = false;
+    let sx = 0, sy = 0, st = 0, lock = null, hist = [], active = false, busy = false;
     panel.addEventListener('touchstart', e => {
       active = false;
       if (busy || e.touches.length !== 1 || document.querySelector('.modal-bg.open, .confirm-bg.open')) return;
-      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; lock = null; hist = [[performance.now(), sx]]; active = true;
+      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = performance.now(); lock = null; hist = [[st, sx]]; active = true;
     }, { passive: true });
     panel.addEventListener('touchmove', e => {
       if (!active) return;
       const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-      if (lock === null) { if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return; lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v'; }
+      if (lock === null) { if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return; lock = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v'; }
       if (lock !== 'h') return;
       if (e.cancelable) e.preventDefault();
       const now = performance.now(); hist.push([now, t.clientX]); while (hist.length > 2 && now - hist[0][0] > 100) hist.shift();
@@ -776,11 +776,17 @@
     }, { passive: false });
     const end = e => {
       if (!active) return; active = false;
-      if (lock !== 'h') return;
-      const t = e.changedTouches[0], dx = t.clientX - sx, w = window.innerWidth;
+      if (lock === 'v') return;
+      const now = performance.now(), t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, w = window.innerWidth;
+      if (lock === null) {
+        if (e.type === 'touchcancel' || Math.abs(dx) < 16 || Math.abs(dx) <= Math.abs(dy)) return;
+      }
+      hist.push([now, t.clientX]); while (hist.length > 2 && now - hist[0][0] > 100) hist.shift();
       const h0 = hist[0], hl = hist[hist.length - 1];
-      const vx = (performance.now() - hl[0] > 80 || hl === h0) ? 0 : (hl[1] - h0[1]) / Math.max(hl[0] - h0[0], 8);
-      const fling = Math.abs(vx) > 0.3 && Math.abs(dx) > 30 && Math.sign(vx) === Math.sign(dx);
+      const instVx = (hl === h0) ? 0 : (hl[1] - h0[1]) / Math.max(hl[0] - h0[0], 8);
+      const avgVx = dx / Math.max(now - st, 8);
+      const vx = Math.abs(instVx) >= Math.abs(avgVx) ? instVx : avgVx;
+      const fling = Math.abs(vx) > 0.2 && Math.abs(dx) > 16 && Math.sign(vx) === Math.sign(dx);
       if (e.type === 'touchcancel' || !(Math.abs(dx) > w * 0.22 || fling)) { set(0, 1, 200); setTimeout(() => set(0, 1, 0), 220); return; }
       busy = true;
       const dir = dx > 0 ? 1 : -1;
@@ -1203,7 +1209,19 @@
     const w = ['日','月','火','水','木','金','土'][new Date(p[0], p[1]-1, p[2]).getDay()];
     return p[1] + '/' + p[2] + '（' + w + '）';
   }
-  function switchTab(t) {
+  function playSlideIn(els, dir) {
+    const cls = dir > 0 ? 'tab-in-r' : 'tab-in-l';
+    els.forEach(el => {
+      if (!el) return;
+      el.classList.remove('tab-in-r', 'tab-in-l');
+      void el.offsetWidth;
+      el.classList.add(cls);
+      const clear = () => { el.classList.remove(cls); el.removeEventListener('animationend', clear); };
+      el.addEventListener('animationend', clear);
+    });
+  }
+  function switchTab(t, anim) {
+    const prev = curTab;
     curTab = t;
     document.body.classList.toggle('tasks-mode', t === 'task');
     document.getElementById('tabCal').classList.toggle('active', t === 'cal');
@@ -1212,6 +1230,10 @@
     window.scrollTo(0, 0);
     if (t === 'task') { taskLabel(); loadTasks(); }
     else { syncTaskPills(); loadMonth(); }
+    if (anim !== false && prev !== t) {
+      if (t === 'task') playSlideIn([document.getElementById('taskView')], 1);
+      else playSlideIn([document.querySelector('.dow'), document.getElementById('grid'), document.querySelector('.panel')], -1);
+    }
   }
   // タスクは「ふたり／ゆうき／みき」の3ページ。今のページの人の担当で追加する
   const OWNER_PAGES = ['both', 'yuki', 'miki'];
@@ -1219,11 +1241,18 @@
     document.getElementById('monthLabel').textContent = '🐧 ' + OWNER_LABEL[taskOwner] + 'のタスク';
     document.querySelectorAll('#swipeDots span').forEach((d, i) => d.classList.toggle('on', OWNER_PAGES[i] === taskOwner));
   }
-  function setTaskOwner(o) {
+  function setTaskOwner(o, anim) {
+    const prev = taskOwner;
     taskOwner = o;
     document.querySelectorAll('#tOwnerSeg button').forEach(b => b.classList.toggle('active', b.dataset.o === o));
     try { localStorage.setItem('penchan_owner', o); } catch (e) {}
-    if (curTab === 'task') { taskLabel(); renderTasks(); }
+    if (curTab === 'task') {
+      taskLabel(); renderTasks();
+      if (anim !== false && prev !== o) {
+        const dir = OWNER_PAGES.indexOf(o) > OWNER_PAGES.indexOf(prev) ? 1 : -1;
+        playSlideIn([document.getElementById('taskList')], dir);
+      }
+    }
   }
   function taskApi(body) {
     if (!API_KEY) return Promise.reject(new Error('nokey'));
@@ -1414,12 +1443,12 @@
       if (e.type !== 'touchcancel' && target === idx && Math.abs(vx) > 0.25) target = Math.max(0, Math.min(rects.length - 1, idx + (vx > 0 ? 1 : -1)));
       if (e.type === 'touchcancel') target = idx;
       hot(target);
-      place(rects[target].l, rects[target].w, colorAt(target), 170);
+      place(rects[target].l, rects[target].w, colorAt(target), 220);
+      if (target !== idx) onPick(target);
       const myInd = ind;
       setTimeout(() => {
-        if (target !== idx) onPick(target);
         if (ind === myInd) cleanup();
-      }, 180);
+      }, 230);
     };
     strip.addEventListener('touchend', end, { passive: true });
     strip.addEventListener('touchcancel', end, { passive: true });
@@ -1435,9 +1464,9 @@
     () => OWNER_PAGES.indexOf(taskOwner),
     i => OWNER_COLOR[OWNER_PAGES[i]],
     i => goPage(1 + i));
-  try { const o = localStorage.getItem('penchan_owner'); if (OWNER_PAGES.indexOf(o) >= 0) setTaskOwner(o); } catch (e) {}
+  try { const o = localStorage.getItem('penchan_owner'); if (OWNER_PAGES.indexOf(o) >= 0) setTaskOwner(o, false); } catch (e) {}
   try { const c = JSON.parse(localStorage.getItem(TASK_CACHE) || 'null'); if (Array.isArray(c)) { tasks = c; updateBadge(); } } catch (e) {}
-  try { if (localStorage.getItem('penchan_tab') === 'task') switchTab('task'); } catch (e) {}
+  try { if (localStorage.getItem('penchan_tab') === 'task') switchTab('task', false); } catch (e) {}
 </script>
 </body>
 </html>
