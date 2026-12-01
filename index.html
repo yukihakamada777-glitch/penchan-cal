@@ -152,6 +152,10 @@
   @keyframes tabInR { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
   @keyframes tabInL { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
   .tab-in-r { animation: tabInR .2s ease-out; }
+  .panel, #taskView, .tabs { touch-action: pan-y; }
+  .swipe-dots { display: flex; justify-content: center; gap: 6px; margin: 2px 0 10px; }
+  .swipe-dots span { width: 6px; height: 6px; border-radius: 50%; background: #2b3345; transition: background .15s, width .15s; }
+  .swipe-dots span.on { width: 16px; border-radius: 3px; background: #8b96a9; }
   .tab-in-l { animation: tabInL .2s ease-out; }
   .ev-pill.task { background: transparent; border: 1px solid #8e24aa; color: #e6c8f0; }
   .ev-pill.task.yuki { border-color: #1e88e5; color: #bcdcff; }
@@ -198,6 +202,7 @@
       <label class="due-field">締切 <input type="date" id="tDue"></label>
     </div>
   </div>
+  <div class="swipe-dots" id="swipeDots"><span></span><span></span><span></span></div>
   <div id="taskList"><div class="empty"><span class="waddle">🐧</span> 読み込み中ペン…</div></div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1042,12 +1047,20 @@
     document.getElementById('tabTask').classList.toggle('active', t === 'task');
     try { localStorage.setItem('penchan_tab', t); } catch (e) {}
     window.scrollTo(0, 0);
-    if (t === 'task') { document.getElementById('monthLabel').textContent = '🐧 ふたりのタスク'; loadTasks(); }
+    if (t === 'task') { taskLabel(); loadTasks(); }
     else { syncTaskPills(); loadMonth(); }
+  }
+  // タスクは「ふたり／ゆうき／みき」の3ページ。今のページの人の担当で追加する
+  const OWNER_PAGES = ['both', 'yuki', 'miki'];
+  function taskLabel() {
+    document.getElementById('monthLabel').textContent = '🐧 ' + OWNER_LABEL[taskOwner] + 'のタスク';
+    document.querySelectorAll('#swipeDots span').forEach((d, i) => d.classList.toggle('on', OWNER_PAGES[i] === taskOwner));
   }
   function setTaskOwner(o) {
     taskOwner = o;
     document.querySelectorAll('#tOwnerSeg button').forEach(b => b.classList.toggle('active', b.dataset.o === o));
+    try { localStorage.setItem('penchan_owner', o); } catch (e) {}
+    if (curTab === 'task') { taskLabel(); renderTasks(); }
   }
   function taskApi(body) {
     if (!API_KEY) return Promise.reject(new Error('nokey'));
@@ -1110,9 +1123,10 @@
   }
   function renderTasks() {
     const el = document.getElementById('taskList');
-    const open = sortOpen(tasks.filter(t => !t.done));
-    const done = tasks.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
-    let html = '<div class="task-section">やること ' + open.length + '件</div>';
+    const mine = tasks.filter(t => (OWNER_LABEL[t.owner] ? t.owner : 'both') === taskOwner);
+    const open = sortOpen(mine.filter(t => !t.done));
+    const done = mine.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+    let html = '<div class="task-section">' + OWNER_LABEL[taskOwner] + 'のやること ' + open.length + '件</div>';
     html += open.length ? open.map(taskHtml).join('') : '<div class="empty">やることは全部終わったペン。</div>';
     if (done.length) {
       html += '<button class="task-done-toggle' + (showDone ? ' open' : '') + '" onclick="showDone=!showDone;renderTasks()">完了済み ' + done.length + '件 ' + ICON_CHEV + '</button>';
@@ -1151,31 +1165,87 @@
   }
   document.getElementById('tTitle').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addTask(); } });
 
-  // 左右スワイプでカレンダー⇔タスクを切り替え（カレンダーの日付マスの上は今までどおり月送り）
-  function playTabAnim(t) {
-    const els = t === 'task' ? [document.getElementById('taskView')] : [document.getElementById('grid'), document.querySelector('.panel')];
-    const cls = t === 'task' ? 'tab-in-l' : 'tab-in-r';   // 指の動きと同じ向きに入ってくる
-    els.forEach(el => { if (!el) return; el.classList.remove('tab-in-r', 'tab-in-l'); void el.offsetWidth; el.classList.add(cls); });
+  // ============================================================
+  // スワイプ（2026/12/01 改）：カレンダー → ふたり → ゆうき → みき の順に、右スワイプで次へ・左スワイプで前へ。
+  // 指に合わせて画面がついてきて、離したら次へ進む（距離が画面幅の22%以上か、勢いがあるとき）か元に戻る。
+  // 最初の数pxで縦か横かを決め、縦なら普通にスクロール。カレンダーの日付マスの上は今までどおり月送り。
+  // ============================================================
+  const PAGE_ORDER = ['cal', 'both', 'yuki', 'miki'];
+  function pageIndex() { return curTab === 'cal' ? 0 : 1 + OWNER_PAGES.indexOf(taskOwner); }
+  function goPage(i) {
+    if (i === 0) { if (curTab !== 'cal') switchTab('cal'); return; }
+    const o = OWNER_PAGES[i - 1];
+    if (curTab !== 'task') { taskOwner = o; setTaskOwner(o); switchTab('task'); } else setTaskOwner(o);
   }
-  (function setupTabSwipe() {
-    let sx = 0, sy = 0, st = 0, active = false;
-    const blocked = el => !!(el && el.closest && el.closest('#grid, .modal-bg, .confirm-bg, input, textarea, select'));
+  function pageEls() {
+    return curTab === 'cal' ? [document.getElementById('grid'), document.querySelector('.panel')] : [document.getElementById('taskView')];
+  }
+  function setDrag(els, x, op, anim) {
+    els.forEach(el => { if (!el) return; el.style.transition = anim ? 'transform ' + anim + 'ms ease-out, opacity ' + anim + 'ms ease-out' : 'none'; el.style.transform = x ? 'translateX(' + x + 'px)' : ''; el.style.opacity = op === 1 ? '' : String(op); });
+  }
+  (function setupPager() {
+    let sx = 0, sy = 0, hist = [], lock = null, active = false, els = [], idx = 0, busy = false;
+    const blocked = el => !!(el && el.closest && el.closest('#grid, .modal-bg, .confirm-bg, input, textarea, select, button.task-check, button.task-del'));
     const modalOpen = () => !!document.querySelector('.modal-bg.open, .confirm-bg.open');
     document.addEventListener('touchstart', e => {
       active = false;
-      if (e.touches.length !== 1 || modalOpen() || blocked(e.target)) return;
-      const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); active = true;
+      if (busy || e.touches.length !== 1 || modalOpen() || blocked(e.target)) return;
+      const t = e.touches[0];
+      sx = t.clientX; sy = t.clientY; hist = [[performance.now(), sx]]; lock = null; active = true;
+      els = pageEls(); idx = pageIndex();
     }, { passive: true });
-    document.addEventListener('touchend', e => {
-      if (!active) return; active = false;
-      const t = e.changedTouches[0];
+    document.addEventListener('touchmove', e => {
+      if (!active) return;
+      const t = e.touches[0];
       const dx = t.clientX - sx, dy = t.clientY - sy;
-      if (Date.now() - st > 700 || Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return;
-      // 右スワイプ→タスク、左スワイプ→カレンダー（2026/12/01 袴田さんの希望で向きを逆に）
-      if (dx > 0 && curTab === 'cal') { switchTab('task'); playTabAnim('task'); }
-      else if (dx < 0 && curTab === 'task') { switchTab('cal'); playTabAnim('cal'); }
-    }, { passive: true });
+      if (lock === null) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        lock = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'h' : 'v';
+      }
+      if (lock !== 'h') return;
+      if (e.cancelable) e.preventDefault();
+      const now = performance.now();
+      hist.push([now, t.clientX]); while (hist.length > 2 && now - hist[0][0] > 100) hist.shift();
+      const target = dx > 0 ? idx + 1 : idx - 1;
+      const edge = target < 0 || target >= PAGE_ORDER.length;
+      const w = window.innerWidth;
+      const x = edge ? dx * 0.25 : dx;
+      setDrag(els, x, 1 - Math.min(Math.abs(x) / w, 1) * 0.35, 0);
+    }, { passive: false });
+    const finish = e => {
+      if (!active) return; active = false;
+      if (lock !== 'h') return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - sx;
+      const w = window.innerWidth;
+      const target = dx > 0 ? idx + 1 : idx - 1;
+      const edge = target < 0 || target >= PAGE_ORDER.length;
+      // 勢い：最後の約100msで動いた速さ（px/ms）
+      const h0 = hist[0], hl = hist[hist.length - 1];
+      const vx = (performance.now() - hl[0] > 80 || hl === h0) ? 0 : (hl[1] - h0[1]) / Math.max(hl[0] - h0[0], 8);
+      const fling = Math.abs(vx) > 0.3 && Math.abs(dx) > 30 && Math.sign(vx) === Math.sign(dx);
+      if (e.type === 'touchcancel' || edge || !(Math.abs(dx) > w * 0.22 || fling)) {
+        setDrag(els, 0, 1, 200);
+        setTimeout(() => setDrag(els, 0, 1, 0), 220);
+        return;
+      }
+      busy = true;
+      const dir = dx > 0 ? 1 : -1;
+      setDrag(els, dir * w * 0.6, 0, 140);
+      setTimeout(() => {
+        setDrag(els, 0, 1, 0);
+        goPage(target);
+        const nels = pageEls();
+        setDrag(nels, -dir * w * 0.35, 0, 0);
+        void document.body.offsetWidth;
+        setDrag(nels, 0, 1, 200);
+        setTimeout(() => { setDrag(nels, 0, 1, 0); busy = false; }, 230);
+      }, 150);
+    };
+    document.addEventListener('touchend', finish, { passive: true });
+    document.addEventListener('touchcancel', finish, { passive: true });
   })();
+  try { const o = localStorage.getItem('penchan_owner'); if (OWNER_PAGES.indexOf(o) >= 0) setTaskOwner(o); } catch (e) {}
   try { const c = JSON.parse(localStorage.getItem(TASK_CACHE) || 'null'); if (Array.isArray(c)) { tasks = c; updateBadge(); } } catch (e) {}
   try { if (localStorage.getItem('penchan_tab') === 'task') switchTab('task'); } catch (e) {}
 </script>
