@@ -181,7 +181,8 @@
   .wx-meta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
   .wx-meta div { background: #131824; border-radius: 10px; padding: 8px 6px; text-align: center; }
   .wx-meta b { display: block; font-size: 14px; font-weight: 700; margin-top: 2px; white-space: nowrap; }
-  .wx-meta span { font-size: 11px; color: #8b96a9; }
+  .wx-meta span { font-size: 11px; color: #8b96a9; display: inline-flex; align-items: center; gap: 3px; }
+  .wx-mi { width: 14px; height: 14px; flex: none; opacity: .82; }
   .wx-sec { font-size: 16px; font-weight: 700; margin: 4px 2px 10px; }
   .wx-hours { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; touch-action: pan-x pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
   .wx-hours::-webkit-scrollbar { display: none; }
@@ -495,6 +496,8 @@
     const m = (location.hash || '').match(/(?:^#|&)k=([^&]+)/);
     if (m && m[1]) {
       API_KEY = decodeURIComponent(m[1]);
+      const tb = (location.hash || '').match(/(?:^#|&)tab=(cal|task|wx)(?:&|$)/);
+      if (tb) { try { localStorage.setItem('penchan_tab', tb[1]); } catch (e) {} }
       try { localStorage.setItem('penchan_k', API_KEY); } catch (e) {}
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
     } else {
@@ -1841,6 +1844,19 @@
       if (wxLoc === loc) renderWxView(data);
     });
   }
+  // 天気タブの小さいアイコン（ほかのアイコンと同じ線の太さ2・14px・文字色）
+  function wxMi(kind, rot) {
+    const P = {
+      feel: '<path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>',
+      hum: '<path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z"/>',
+      wind: '<path d="M12 19V5"/><path d="M6 11l6-6 6 6"/>',
+      hilo: '<path d="M8 20V5"/><path d="M4 9l4-4 4 4"/><path d="M16 4v15"/><path d="M12 15l4 4 4-4"/>',
+      uv: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+      sun: '<path d="M17 18a5 5 0 0 0-10 0"/><path d="M12 9V2"/><path d="M8.5 5.5L12 2l3.5 3.5"/><path d="M4.2 10.2l1.4 1.4M1 18h2M21 18h2M18.4 11.6l1.4-1.4M23 22H1"/>'
+    };
+    return '<svg class="wx-mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"' +
+      (rot != null ? ' style="transform:rotate(' + rot + 'deg)"' : '') + '>' + P[kind] + '</svg>';
+  }
   function renderWxView(d) {
     const L = WX_LOCS[d.loc] || WX_LOCS.tokyo, el = document.getElementById('wxBody');
     if (!el || !d || !d.daily) return;
@@ -1854,12 +1870,12 @@
       '<div style="flex:1;min-width:0"><div class="wx-now-place">' + L.name + '（' + L.sub + '）・いま</div><div class="wx-now-text">' + esc(todayText) + '</div></div>' +
       '<div class="wx-now-temp">' + r(cur.temperature_2m) + '°</div></div>' +
       '<div class="wx-meta">' +
-      '<div><span>体感</span><b>' + r(cur.apparent_temperature) + '℃</b></div>' +
-      '<div><span>湿度</span><b>' + r(cur.relative_humidity_2m) + '%</b></div>' +
-      '<div><span>風' + (cur.wind_direction_10m != null ? '（' + wxDir(cur.wind_direction_10m) + '）' : '') + '</span><b>' + (cur.wind_speed_10m != null ? cur.wind_speed_10m.toFixed(1) : '-') + 'm/s</b></div>' +
-      '<div><span>最高・最低</span><b>' + (ti >= 0 ? r(dy.temperature_2m_max[ti]) + '° / ' + r(dy.temperature_2m_min[ti]) + '°' : '-') + '</b></div>' +
-      '<div><span>紫外線</span><b>' + (uv != null ? (Math.round(uv * 10) / 10) + (uv >= 8 ? ' 非常に強い' : uv >= 6 ? ' 強い' : uv >= 3 ? ' 中' : ' 弱い') : '-') + '</b></div>' +
-      '<div><span>日の出・日の入り</span><b>' + (ti >= 0 ? hm(dy.sunrise[ti]) + ' / ' + hm(dy.sunset[ti]) : '-') + '</b></div>' +
+      '<div><span>' + wxMi('feel') + '体感</span><b>' + r(cur.apparent_temperature) + '℃</b></div>' +
+      '<div><span>' + wxMi('hum') + '湿度</span><b>' + r(cur.relative_humidity_2m) + '%</b></div>' +
+      '<div><span>' + wxMi('wind', cur.wind_direction_10m != null ? (cur.wind_direction_10m + 180) % 360 : null) + '風' + (cur.wind_direction_10m != null ? '（' + wxDir(cur.wind_direction_10m) + '）' : '') + '</span><b>' + (cur.wind_speed_10m != null ? cur.wind_speed_10m.toFixed(1) : '-') + 'm/s</b></div>' +
+      '<div><span>' + wxMi('hilo') + '最高・最低</span><b>' + (ti >= 0 ? r(dy.temperature_2m_max[ti]) + '° / ' + r(dy.temperature_2m_min[ti]) + '°' : '-') + '</b></div>' +
+      '<div><span>' + wxMi('uv') + '紫外線</span><b>' + (uv != null ? (Math.round(uv * 10) / 10) + (uv >= 8 ? ' 非常に強い' : uv >= 6 ? ' 強い' : uv >= 3 ? ' 中' : ' 弱い') : '-') + '</b></div>' +
+      '<div><span>' + wxMi('sun') + '日の出・入り</span><b>' + (ti >= 0 ? hm(dy.sunrise[ti]) + ' / ' + hm(dy.sunset[ti]) : '-') + '</b></div>' +
       '</div></div>';
     // 1時間ごと（今の時刻から24時間）
     if (d.hourly && d.hourly.time) {
