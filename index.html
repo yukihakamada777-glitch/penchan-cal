@@ -194,10 +194,11 @@
   .task-done-toggle { display: flex; align-items: center; gap: 6px; width: 100%; background: none; border: none; color: #8b96a9; font-size: 12px; font-weight: 600; padding: 12px 2px 8px; cursor: pointer; }
   .task-done-toggle svg { width: 12px; height: 12px; transition: transform .15s; }
   .task-done-toggle.open svg { transform: rotate(180deg); }
-  @keyframes tabInR { from { opacity: .15; transform: translateX(44px); } to { opacity: 1; transform: none; } }
-  @keyframes tabInL { from { opacity: .15; transform: translateX(-44px); } to { opacity: 1; transform: none; } }
-  .tab-in-r { animation: tabInR .24s cubic-bezier(.22,1,.36,1); will-change: transform, opacity; }
-  html, body { overscroll-behavior-x: none; overflow-x: clip; }   /* 横スライドでブラウザの「戻る」や横スクロールが出ないように */
+  @keyframes tabInR { from { opacity: .2; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+  @keyframes tabInL { from { opacity: .2; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+  .tab-in-r { animation: tabInR .22s cubic-bezier(.22,1,.36,1); }
+  html, body { overscroll-behavior-x: none; }   /* 横スライドでブラウザの「戻る」が動かないように */
+  .panel, #taskView { overflow-x: hidden; }
   .panel, #taskView, .tabs, .grid, .seg { touch-action: pan-y; }
   /* スイッチ：指についてくる選択中の印 */
   .tabs, .seg { position: relative; }
@@ -221,7 +222,7 @@
   .swipe-dots { display: flex; justify-content: center; gap: 6px; margin: 2px 0 10px; }
   .swipe-dots span { width: 6px; height: 6px; border-radius: 50%; background: #2b3345; transition: background .15s, width .15s; }
   .swipe-dots span.on { width: 16px; border-radius: 3px; background: #8b96a9; }
-  .tab-in-l { animation: tabInL .24s cubic-bezier(.22,1,.36,1); will-change: transform, opacity; }
+  .tab-in-l { animation: tabInL .22s cubic-bezier(.22,1,.36,1); }
   .ev-pill.task { background: transparent; border: 1px solid #f57c00; color: #ffd8a8; }
   .ev-pill.task.yuki { border-color: #1e88e5; color: #bcdcff; }
   .ev-pill.task.miki { border-color: #e91e63; color: #ffc1d6; }
@@ -703,8 +704,9 @@
     const s = new Date(curYear, curMonth - 4, 1);
     const e = new Date(curYear, curMonth + 11, 1);
     google.script.run.withSuccessHandler(allEvs => {
+      if (!Array.isArray(allEvs)) return;
       const grouped = {};
-      (allEvs || []).forEach(ev => {
+      allEvs.forEach(ev => {
         const p = ev.date.split('-');
         const k = ymKey(Number(p[0]), Number(p[1]));
         (grouped[k] = grouped[k] || []).push(ev);
@@ -825,7 +827,7 @@
     gBusy = true;
     const dir = dx > 0 ? 1 : -1;
     gridDrag(dir * w * 0.6, 0, 140);
-    setTimeout(() => { gridDragReset(); moveMonth(dir < 0 ? 1 : -1); gBusy = false; }, 150);
+    setTimeout(() => { try { gridDragReset(); moveMonth(dir < 0 ? 1 : -1); } finally { gBusy = false; } }, 150);
   }
   gridEl.addEventListener('touchend', gridEnd, { passive: true });
   gridEl.addEventListener('touchcancel', e => { if (gLock === 'h') { gridEnd(e); return; } clearTimeout(dragTimer); isDragging = false; updateDragHighlight(); });
@@ -1305,8 +1307,10 @@
       el.classList.remove('tab-in-r', 'tab-in-l');
       void el.offsetWidth;
       el.classList.add(cls);
-      const clear = () => { el.classList.remove(cls); el.removeEventListener('animationend', clear); };
+      const clear = () => { el.classList.remove(cls); el.removeEventListener('animationend', clear); clearTimeout(el._animT); };
       el.addEventListener('animationend', clear);
+      clearTimeout(el._animT);
+      el._animT = setTimeout(clear, 300);
     });
   }
   function switchTab(t, anim) {
@@ -1490,23 +1494,28 @@
       ind.style.left = l + 'px'; ind.style.width = w + 'px'; ind.style.backgroundColor = color;
     };
     const hot = i => getButtons().forEach((bt, k) => bt.classList.toggle('sw-hot', k === i));
-    const cleanup = () => { strip.classList.remove('sw-drag'); getButtons().forEach(bt => bt.classList.remove('sw-hot')); if (ind) { ind.remove(); ind = null; } };
+    const cleanup = () => { strip.classList.remove('sw-drag'); getButtons().forEach(bt => bt.classList.remove('sw-hot')); strip.querySelectorAll('.sw-ind').forEach(el => el.remove()); ind = null; };
     const inModal = strip.closest('.modal-bg');
+    let startBtnIdx = -1;
     strip.addEventListener('touchstart', e => {
       active = false;
       if (e.touches.length !== 1 || (!inModal && document.querySelector('.modal-bg.open, .confirm-bg.open'))) return;
+      cleanup();
+      const bts = getButtons();
+      startBtnIdx = bts.findIndex(bt => bt === e.target || bt.contains(e.target));
       const t = e.touches[0]; sx = t.clientX; sy = t.clientY; lock = null; active = true; hist = [[performance.now(), sx]];
     }, { passive: true });
     strip.addEventListener('touchmove', e => {
       if (!active) return;
       const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
       if (lock === null) {
-        if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+        if (Math.abs(dx) < 12 && Math.abs(dy) < 12) return;
         lock = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
         if (lock === 'h') {
           const sr = strip.getBoundingClientRect();
           rects = getButtons().map(bt => { const r = bt.getBoundingClientRect(); return { l: r.left - sr.left, t: r.top - sr.top, w: r.width, h: r.height }; });
-          idx = cur = getIndex();
+          if (!rects.length) { active = false; return; }
+          idx = cur = Math.max(0, Math.min(rects.length - 1, getIndex()));
           ind = document.createElement('span'); ind.className = 'sw-ind';
           ind.style.top = rects[idx].t + 'px'; ind.style.height = rects[idx].h + 'px';
           strip.insertBefore(ind, strip.firstChild); strip.classList.add('sw-drag');
@@ -1527,10 +1536,13 @@
     const end = e => {
       if (!active) return; active = false;
       if (lock !== 'h' || !ind) { cleanup(); return; }
+      const t = e.changedTouches && e.changedTouches[0];
+      const totalDx = t ? (t.clientX - sx) : 0;
       const h0 = hist[0], hl = hist[hist.length - 1];
       const vx = (performance.now() - hl[0] > 80 || hl === h0) ? 0 : (hl[1] - h0[1]) / Math.max(hl[0] - h0[0], 8);
       let target = cur;
       if (e.type !== 'touchcancel' && target === idx && Math.abs(vx) > 0.25) target = Math.max(0, Math.min(rects.length - 1, idx + (vx > 0 ? 1 : -1)));
+      if (e.type !== 'touchcancel' && target === idx && Math.abs(totalDx) < 22 && startBtnIdx >= 0 && startBtnIdx !== idx) target = startBtnIdx;
       if (e.type === 'touchcancel') target = idx;
       hot(target);
       place(rects[target].l, rects[target].w, colorAt(target), 220);
@@ -1857,8 +1869,8 @@
       if (isDragging) { armed = false; return; }
       const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
       if (!pulling) {
-        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-        if (dy > 0 && dy > Math.abs(dx) * 1.4 && window.scrollY <= 2) pulling = true;
+        if (Math.abs(dx) < 14 && Math.abs(dy) < 14) return;
+        if (dy > 0 && dy > Math.abs(dx) * 1.6 && window.scrollY <= 2) pulling = true;
         else { armed = false; return; }
       }
       const dist = Math.min(84, dy * 0.55);
