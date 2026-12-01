@@ -163,10 +163,13 @@
   body.tasks-mode .nav { visibility: hidden; pointer-events: none; }
   #taskView { display: none; padding: 4px 12px 40px; }
   body.tasks-mode #taskView { display: block; }
-  .task-form { background: #131824; border: 1px solid #222a3a; border-radius: 14px; padding: 12px; margin-bottom: 16px; }
-  .task-add { display: flex; gap: 8px; align-items: center; }
-  .task-add input[type="text"] { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #2b3345; background: #0f1218; color: #fff; font-size: 16px; }
-  .task-opts { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .task-form { background: #131824; border: 1px solid #222a3a; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  .task-form .seg { width: 100%; margin-bottom: 10px; }
+  .task-form .seg button { flex: 1; padding: 7px 4px; font-size: 13px; }
+  .task-form .field { margin-bottom: 10px; }
+  .task-form .field input[type="text"], .task-form .field input[type="date"], .task-form .field input[type="time"] { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid #2b3345; background: #0f1218; color: #fff; font-size: 15px; color-scheme: dark; }
+  .task-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; }
+  .task-foot .add-btn { width: 46px; height: 46px; font-size: 26px; flex: none; }
   .seg { display: flex; gap: 2px; padding: 2px; background: #0f1218; border: 1px solid #2b3345; border-radius: 10px; }
   .seg button { border: none; background: transparent; color: #8b96a9; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
   .seg button.active.both { background: #f57c00; color: #fff; }
@@ -276,33 +279,40 @@
 </div>
 <div id="taskView">
   <div class="task-form">
-    <div class="task-add">
+    <div class="seg" id="tOwnerSeg">
+      <button type="button" class="active both" data-o="both" onclick="setTaskOwner('both')">ふたり</button>
+      <button type="button" class="yuki" data-o="yuki" onclick="setTaskOwner('yuki')">ゆうき</button>
+      <button type="button" class="miki" data-o="miki" onclick="setTaskOwner('miki')">みき</button>
+    </div>
+    <div class="field">
       <input type="text" id="tTitle" placeholder="やることを書くペン" enterkeyhint="done" maxlength="100">
-      <button class="add-btn" onclick="addTask()" aria-label="タスクを追加">＋</button>
     </div>
-    <div class="task-opts">
-      <div class="seg" id="tOwnerSeg">
-        <button class="active both" data-o="both" onclick="setTaskOwner('both')">ふたり</button>
-        <button class="yuki" data-o="yuki" onclick="setTaskOwner('yuki')">ゆうき</button>
-        <button class="miki" data-o="miki" onclick="setTaskOwner('miki')">みき</button>
+    <div class="row">
+      <div class="field"><label>締切日</label><input type="date" id="tDue" aria-label="締切の日付"></div>
+      <div class="field"><label>時刻</label><input type="time" id="tDueTime" aria-label="締切の時刻（なくてもよい）"></div>
+    </div>
+    <div class="task-foot">
+      <div class="modal-opts">
+        <div class="mini-opt" style="flex-wrap:wrap;">
+          <label><input type="checkbox" id="tRemOn" onchange="toggleTaskOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>リマインダー</label>
+          <select id="tRemMin" onchange="toggleTaskOpts()" style="display:none">
+            <option value="10">10分前</option>
+            <option value="30">30分前</option>
+            <option value="60" selected>1時間前</option>
+            <option value="120">2時間前</option>
+            <option value="1440">1日前</option>
+            <option value="custom">カスタム</option>
+          </select>
+          <span id="tRemCustom" style="display:none;align-items:center;gap:4px;">
+            <input type="number" id="tRemVal" min="1" max="10080" value="15" style="width:58px;padding:4px 6px;border-radius:6px;border:1px solid #2b3345;background:#0f1218;color:#fff;font-size:15px;">
+            <select id="tRemUnit"><option value="1">分前</option><option value="60">時間前</option><option value="1440">日前</option></select>
+          </span>
+        </div>
+        <div class="mini-opt">
+          <label><input type="checkbox" id="tNotify"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>LINE通知</label>
+        </div>
       </div>
-      <label class="due-field" title="締切"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>締切</span><input type="date" id="tDue" aria-label="締切の日付"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg><input type="time" id="tDueTime" aria-label="締切の時刻（なくてもよい）"></label>
-    </div>
-    <div class="task-more">
-      <label><input type="checkbox" id="tRemOn" onchange="toggleTaskOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>リマインダー</label>
-      <select id="tRemMin" onchange="toggleTaskOpts()" style="display:none">
-        <option value="10">10分前</option>
-        <option value="30">30分前</option>
-        <option value="60" selected>1時間前</option>
-        <option value="120">2時間前</option>
-        <option value="1440">1日前</option>
-        <option value="custom">カスタム</option>
-      </select>
-      <span id="tRemCustom" style="display:none;align-items:center;gap:4px;">
-        <input type="number" id="tRemVal" min="1" max="10080" value="15" style="width:58px;">
-        <select id="tRemUnit"><option value="1">分前</option><option value="60">時間前</option><option value="1440">日前</option></select>
-      </span>
-      <label><input type="checkbox" id="tNotify"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>LINE通知</label>
+      <button type="button" class="add-btn" onclick="addTask()" aria-label="タスクを追加">＋</button>
     </div>
   </div>
   <div class="swipe-dots" id="swipeDots"><span></span><span></span><span></span></div>
