@@ -138,12 +138,8 @@
   .mini-opt select { padding: 4px 8px; border-radius: 6px; border: 1px solid #2b3345; background: #0f1218; color: #eef1f6; font-size: 12px; }
   .row { display: flex; gap: 8px; }
   .row .field { flex: 1; min-width: 0; }
-  .time-inline { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-  .allday-lbl { display: flex; align-items: center; gap: 4px; font-size: 13px; color: #c4cddc; white-space: nowrap; cursor: pointer; flex: none; }
-  .time-pair { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; transition: opacity .18s; }
-  .time-pair.dim { opacity: .3; pointer-events: none; }
-  .time-pair input[type="time"] { flex: 1; min-width: 0; padding: 8px 6px; border-radius: 10px; border: 1px solid #2b3345; background: #0f1218; color: #fff; font-size: 15px; color-scheme: dark; }
-  .time-sep { color: #8b96a9; font-size: 12px; flex: none; }
+  .time-row { transition: opacity .18s; }
+  .time-row.dim { opacity: .3; pointer-events: none; }
   .modal-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 2px; }
   .modal-opts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .modal-opts .mini-opt { margin: 0; min-height: 22px; }
@@ -352,16 +348,15 @@
       <div class="field"><label>開始日</label><input type="date" id="fDate" onchange="syncEndDate()"></div>
       <div class="field"><label>終了日</label><input type="date" id="fEndDate"></div>
     </div>
-    <div class="time-inline">
-      <label class="allday-lbl"><input type="checkbox" id="fAllDay" onchange="toggleTime()"> 終日</label>
-      <div class="time-pair" id="timeRow">
-        <input type="time" id="fStart" value="12:00" aria-label="開始時刻">
-        <span class="time-sep">〜</span>
-        <input type="time" id="fEnd" value="13:00" aria-label="終了時刻">
-      </div>
+    <div class="row time-row" id="timeRow">
+      <div class="field"><input type="time" id="fStart" value="12:00" aria-label="開始時刻"></div>
+      <div class="field"><input type="time" id="fEnd" value="13:00" aria-label="終了時刻"></div>
     </div>
     <div class="modal-foot">
       <div class="modal-opts">
+        <div class="mini-opt">
+          <label><input type="checkbox" id="fAllDay" onchange="toggleTime()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>終日</label>
+        </div>
         <div class="mini-opt" style="flex-wrap:wrap;">
           <label><input type="checkbox" id="fRemOn" checked onchange="toggleMiniOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>リマインダー</label>
           <select id="fRemMin" onchange="toggleMiniOpts()">
