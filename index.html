@@ -1203,7 +1203,7 @@
 
   // ============================================================
   // スワイプ（2026/12/01 改）：カレンダー → ふたり → ゆうき → みき の順に、右スワイプで次へ・左スワイプで前へ。
-  // 指に合わせて画面がついてきて、離したら次へ進む（距離が画面幅の22%以上か、勢いがあるとき）か元に戻る。
+  // 切り替えスイッチ（.tabs と #tOwnerSeg）の上で横に動かしたときだけ反応。指に合わせて画面がついてきて、離したら次へ進む（距離が画面幅の22%以上か、勢いがあるとき）か元に戻る。
   // 最初の数pxで縦か横かを決め、縦なら普通にスクロール。カレンダーの日付マスの上は今までどおり月送り。
   // ============================================================
   const PAGE_ORDER = ['cal', 'both', 'yuki', 'miki'];
@@ -1221,11 +1221,12 @@
   }
   (function setupPager() {
     let sx = 0, sy = 0, hist = [], lock = null, active = false, els = [], idx = 0, busy = false;
-    const blocked = el => !!(el && el.closest && el.closest('#grid, .modal-bg, .confirm-bg, input, textarea, select, button.task-check, button.task-del'));
+    // ページ切り替えは、上の切り替えスイッチ（カレンダー／タスクのタブ、ふたり／ゆうき／みきのボタン）の上で横に動かしたときだけ（2026/12/01 袴田さん）
+    const onSwitch = el => !!(el && el.closest && el.closest('.tabs, #tOwnerSeg'));
     const modalOpen = () => !!document.querySelector('.modal-bg.open, .confirm-bg.open');
     document.addEventListener('touchstart', e => {
       active = false;
-      if (busy || e.touches.length !== 1 || modalOpen() || blocked(e.target)) return;
+      if (busy || e.touches.length !== 1 || modalOpen() || !onSwitch(e.target)) return;
       const t = e.touches[0];
       sx = t.clientX; sy = t.clientY; hist = [[performance.now(), sx]]; lock = null; active = true;
       els = pageEls(); idx = pageIndex();
