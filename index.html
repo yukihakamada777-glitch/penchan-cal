@@ -319,9 +319,9 @@
               .then(r => r.json()).then(d => { if (d && d.error) throw new Error(d.error); if (ok) ok(d); })
               .catch(e => { if (ng) ng(e); });
           },
-          deleteWebEvent: (eventId, mode) => {
+          deleteWebEvent: (eventId, mode, date) => {
             if (!API_KEY) { showNeedLineMsg(); return; }
-            fetch(GAS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ api: 'delete', k: API_KEY, eventId, mode: mode || 'one' }) })
+            fetch(GAS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ api: 'delete', k: API_KEY, eventId, mode: mode || 'one', date: date || '' }) })
               .then(r => r.json()).then(d => { if (d && d.error) throw new Error(d.error); if (ok) ok(d); })
               .catch(e => { if (ng) ng(e); });
           }
@@ -777,7 +777,7 @@
       div.innerHTML = '<div><div class="ev-time">' + subText + '</div><div class="ev-name">' + esc(e.title) + '</div></div>';
       if (e.kind === 'task') {
         div.classList.add('editable');
-        div.onclick = () => switchTab('task');
+        div.onclick = () => goPage(1 + Math.max(0, OWNER_PAGES.indexOf(e.owner || 'both')));
       } else if (e.id && String(e.id).indexOf('tmp_') !== 0) {
         div.classList.add('editable');
         div.onclick = () => openEditModal(e);
@@ -797,7 +797,7 @@
             google.script.run
               .withSuccessHandler(() => { toast(mode === 'all' ? '繰り返しを全部削除したペン。' : '削除したペン。'); refresh(); })
               .withFailureHandler(() => { monthCache = backup; renderGrid(); renderDayEvents(); toast('削除できなかったペン。もう一回お願いペン。'); })
-              .deleteWebEvent(e.id, mode);
+              .deleteWebEvent(e.id, mode, e.date);
           };
           if (e.recur) {
             openConfirmRecur('「' + e.title + '」は繰り返し予定ペン。どう消すペン？', () => doDel('one'), () => doDel('all'));
