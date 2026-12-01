@@ -136,7 +136,13 @@
   .mini-opt label { display: flex; align-items: center; gap: 4px; cursor: pointer; margin: 0; }
   .mini-opt select { padding: 4px 8px; border-radius: 6px; border: 1px solid #2b3345; background: #0f1218; color: #eef1f6; font-size: 12px; }
   .row { display: flex; gap: 8px; }
-  .row .field { flex: 1; }
+  .row .field { flex: 1; min-width: 0; }
+  .time-inline { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .allday-lbl { display: flex; align-items: center; gap: 4px; font-size: 13px; color: #c4cddc; white-space: nowrap; cursor: pointer; flex: none; }
+  .time-pair { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; transition: opacity .18s; }
+  .time-pair.dim { opacity: .3; pointer-events: none; }
+  .time-pair input[type="time"] { flex: 1; min-width: 0; padding: 8px 6px; border-radius: 10px; border: 1px solid #2b3345; background: #0f1218; color: #fff; font-size: 15px; color-scheme: dark; }
+  .time-sep { color: #8b96a9; font-size: 12px; flex: none; }
   .modal-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 2px; }
   .modal-opts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
   .modal-opts .mini-opt { margin: 0; min-height: 22px; }
@@ -332,10 +338,13 @@
       <div class="field"><label>開始日</label><input type="date" id="fDate" onchange="syncEndDate()"></div>
       <div class="field"><label>終了日</label><input type="date" id="fEndDate"></div>
     </div>
-    <div class="field"><label><input type="checkbox" id="fAllDay" onchange="toggleTime()"> 終日</label></div>
-    <div class="row" id="timeRow">
-      <div class="field"><label>開始</label><input type="time" id="fStart" value="12:00"></div>
-      <div class="field"><label>終了</label><input type="time" id="fEnd" value="13:00"></div>
+    <div class="time-inline">
+      <label class="allday-lbl"><input type="checkbox" id="fAllDay" onchange="toggleTime()"> 終日</label>
+      <div class="time-pair" id="timeRow">
+        <input type="time" id="fStart" value="12:00" aria-label="開始時刻">
+        <span class="time-sep">〜</span>
+        <input type="time" id="fEnd" value="13:00" aria-label="終了時刻">
+      </div>
     </div>
     <div class="modal-foot">
       <div class="modal-opts">
@@ -1232,7 +1241,12 @@
   document.getElementById('confirmOk').onclick = () => { const cb = confirmCb; closeConfirm(); if (cb) cb(); };
   document.getElementById('confirmOne').onclick = () => { const cb = confirmOneCb; closeConfirm(); if (cb) cb(); };
   document.getElementById('confirmAll').onclick = () => { const cb = confirmAllCb; closeConfirm(); if (cb) cb(); };
-  function toggleTime(){ document.getElementById('timeRow').style.display = document.getElementById('fAllDay').checked ? 'none' : 'flex'; }
+  function toggleTime(){
+    const on = document.getElementById('fAllDay').checked;
+    document.getElementById('timeRow').classList.toggle('dim', on);
+    document.getElementById('fStart').disabled = on;
+    document.getElementById('fEnd').disabled = on;
+  }
 
   function saveEvent(){
     const title = document.getElementById('fTitle').value.trim();
