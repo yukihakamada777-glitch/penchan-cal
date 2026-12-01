@@ -113,6 +113,8 @@
   .owner-btn.active.yuki { border-color: #1e88e5; background: #1e88e5; color: #fff; }
   .owner-btn.active.miki { border-color: #e91e63; background: #e91e63; color: #fff; }
   .owner-btn.active.both { border-color: #f57c00; background: #f57c00; color: #fff; }
+  .modal .seg { width: 100%; margin-bottom: 10px; }
+  .modal .seg button { flex: 1; padding: 8px 4px; font-size: 13px; }
   .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 50; align-items: flex-end; justify-content: center; }
   .modal-bg.open { display: flex; }
   .modal { background: #171c28; width: 100%; max-width: 480px; max-height: 92dvh; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; border-radius: 18px 18px 0 0; padding: 18px; animation: up .18s ease-out; }
@@ -309,10 +311,10 @@
   <div class="modal">
     <div class="panel-handle"></div>
     <h2 id="modalTitle">🐧 予定を追加</h2>
-    <div class="owner-btns">
-      <div class="owner-btn active both" id="ob-both" onclick="setOwner('both')">ふたり</div>
-      <div class="owner-btn yuki" id="ob-yuki" onclick="setOwner('yuki')">ゆうき</div>
-      <div class="owner-btn miki" id="ob-miki" onclick="setOwner('miki')">みき</div>
+    <div class="seg" id="mOwnerSeg">
+      <button type="button" class="active both" id="ob-both" onclick="setOwner('both')">ふたり</button>
+      <button type="button" class="yuki" id="ob-yuki" onclick="setOwner('yuki')">ゆうき</button>
+      <button type="button" class="miki" id="ob-miki" onclick="setOwner('miki')">みき</button>
     </div>
     <div class="field"><label>タイトル</label><input type="text" id="fTitle" placeholder="例：ご飯、旅行、〇〇誕生日🎂"></div>
     <div class="row">
@@ -363,10 +365,10 @@
   <div class="modal">
     <div class="panel-handle"></div>
     <h2>🐧 タスクを編集</h2>
-    <div class="owner-btns">
-      <div class="owner-btn active both" id="tob-both" onclick="setEditTaskOwner('both')">ふたり</div>
-      <div class="owner-btn yuki" id="tob-yuki" onclick="setEditTaskOwner('yuki')">ゆうき</div>
-      <div class="owner-btn miki" id="tob-miki" onclick="setEditTaskOwner('miki')">みき</div>
+    <div class="seg" id="etOwnerSeg">
+      <button type="button" class="active both" id="tob-both" onclick="setEditTaskOwner('both')">ふたり</button>
+      <button type="button" class="yuki" id="tob-yuki" onclick="setEditTaskOwner('yuki')">ゆうき</button>
+      <button type="button" class="miki" id="tob-miki" onclick="setEditTaskOwner('miki')">みき</button>
     </div>
     <div class="field"><label>やること</label><input type="text" id="etTitle" maxlength="100"></div>
     <div class="row">
@@ -1487,9 +1489,10 @@
     };
     const hot = i => getButtons().forEach((bt, k) => bt.classList.toggle('sw-hot', k === i));
     const cleanup = () => { strip.classList.remove('sw-drag'); getButtons().forEach(bt => bt.classList.remove('sw-hot')); if (ind) { ind.remove(); ind = null; } };
+    const inModal = strip.closest('.modal-bg');
     strip.addEventListener('touchstart', e => {
       active = false;
-      if (e.touches.length !== 1 || document.querySelector('.modal-bg.open, .confirm-bg.open')) return;
+      if (e.touches.length !== 1 || (!inModal && document.querySelector('.modal-bg.open, .confirm-bg.open'))) return;
       const t = e.touches[0]; sx = t.clientX; sy = t.clientY; lock = null; active = true; hist = [[performance.now(), sx]];
     }, { passive: true });
     strip.addEventListener('touchmove', e => {
@@ -1549,6 +1552,16 @@
     () => OWNER_PAGES.indexOf(taskOwner),
     i => OWNER_COLOR[OWNER_PAGES[i]],
     i => goPage(1 + i));
+  setupSwitchSlider(document.getElementById('mOwnerSeg'),
+    () => Array.from(document.querySelectorAll('#mOwnerSeg > button')),
+    () => OWNER_PAGES.indexOf(selectedOwner),
+    i => OWNER_COLOR[OWNER_PAGES[i]],
+    i => setOwner(OWNER_PAGES[i]));
+  setupSwitchSlider(document.getElementById('etOwnerSeg'),
+    () => Array.from(document.querySelectorAll('#etOwnerSeg > button')),
+    () => OWNER_PAGES.indexOf(editTaskOwner),
+    i => OWNER_COLOR[OWNER_PAGES[i]],
+    i => setEditTaskOwner(OWNER_PAGES[i]));
   // タスク画面から右スワイプ（左→右）でカレンダーに戻る（スイッチや入力欄の上は除外）
   (function setupTaskBackSwipe() {
     const view = document.getElementById('taskView');
