@@ -12,9 +12,31 @@
   header { display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; background: linear-gradient(135deg, #141821, #1b202c); box-shadow: 0 2px 8px rgba(0,0,0,.35); }
   header h1 { margin: 0; font-size: 15px; font-weight: 800; letter-spacing: .5px; }
   .nav { display: flex; align-items: center; gap: 5px; }
-  .nav button { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 30px; }
-  .nav button:active { background: rgba(255,255,255,.28); }
+  .hdr-right { display: flex; align-items: center; gap: 5px; }
+  .nav button, .icon-btn { background: rgba(255,255,255,.15); color: #fff; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 4px 8px; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; height: 30px; }
+  .nav button:active, .icon-btn:active { background: rgba(255,255,255,.28); }
   .nav-ico { width: 16px; height: 16px; display: block; }
+  /* 引っ張って更新 */
+  .ptr-bar { position: fixed; top: 0; left: 0; right: 0; height: 42px; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; color: #e2e8f0; background: rgba(20,24,33,.92); backdrop-filter: blur(8px); z-index: 90; transform: translateY(-100%); transition: transform .18s ease-out; pointer-events: none; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .ptr-bar svg { width: 15px; height: 15px; transition: transform .18s; }
+  .ptr-bar.ready svg { transform: rotate(180deg); }
+  .ptr-bar.spin svg { animation: ptrSpin .7s linear infinite; }
+  @keyframes ptrSpin { to { transform: rotate(360deg); } }
+  /* 今日の天気1行バー */
+  .weather-bar { display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 6px 10px; margin-bottom: 8px; border-radius: 10px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); font-size: 12px; color: #e2e8f0; }
+  .weather-bar.show { display: flex; }
+  .weather-main { display: flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .weather-meta { display: flex; align-items: center; gap: 8px; flex: none; font-size: 11px; color: #b7c0d0; }
+  /* 検索モーダル */
+  .search-box { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .search-box input { flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #2b3345; background: #0f1218; color: #fff; font-size: 16px; }
+  .search-res { max-height: 58dvh; overflow-y: auto; }
+  .search-group { font-size: 11px; font-weight: 700; color: #8b96a9; margin: 10px 2px 6px; }
+  .search-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 10px; background: #1a2030; margin-bottom: 6px; cursor: pointer; }
+  .search-item:active { background: #232b40; }
+  .search-item-main { flex: 1; min-width: 0; }
+  .search-item-title { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .search-item-sub { font-size: 11px; color: #8b96a9; margin-top: 2px; }
   .dow { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 10px; padding: 3px 0; background: #121722; color: #9aa6b8; }
   .dow div:first-child { color: #ff7b7b; }
   .dow div:last-child { color: #6bc5ff; }
@@ -146,7 +168,7 @@
   .task-item.done .task-check { background: #3b4458; border-color: #3b4458; }
   .task-item.done .task-check svg { opacity: 1; }
   .task-item.done .task-title { text-decoration: line-through; color: #6b7487; }
-  .task-body { flex: 1; min-width: 0; }
+  .task-body { flex: 1; min-width: 0; cursor: pointer; }
   .task-title { font-size: 14px; line-height: 1.4; word-break: break-all; }
   .task-meta { display: flex; gap: 8px; align-items: center; font-size: 11px; color: #8b96a9; margin-top: 3px; }
   .owner-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; margin-right: 4px; vertical-align: 1px; }
@@ -204,13 +226,17 @@
 </style>
 </head>
 <body>
+<div class="ptr-bar" id="ptrBar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg><span id="ptrTxt">引っ張って更新</span></div>
 <div class="cal-sticky">
 <header>
   <h1 id="monthLabel">🐧 ペンちゃん</h1>
-  <div class="nav">
-    <button onclick="moveMonth(-1)" aria-label="前の月" title="前の月"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
-    <button class="today-btn" onclick="goToday()" aria-label="今日" title="今日"><svg class="today-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/><text id="todayNum" x="12" y="18.6" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,'Segoe UI',sans-serif">1</text></svg></button>
-    <button onclick="moveMonth(1)" aria-label="次の月" title="次の月"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+  <div class="hdr-right">
+    <div class="nav">
+      <button onclick="moveMonth(-1)" aria-label="前の月" title="前の月"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+      <button class="today-btn" onclick="goToday()" aria-label="今日" title="今日"><svg class="today-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9h18M8 2.5v4M16 2.5v4"/><text id="todayNum" x="12" y="18.6" text-anchor="middle" font-size="9.5" font-weight="700" fill="currentColor" stroke="none" font-family="-apple-system,'Segoe UI',sans-serif">1</text></svg></button>
+      <button onclick="moveMonth(1)" aria-label="次の月" title="次の月"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+    </div>
+    <button class="icon-btn" onclick="openSearch()" aria-label="検索" title="検索"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg></button>
   </div>
 </header>
 <div class="tabs">
@@ -226,6 +252,7 @@
     <div class="panel-title" id="selectedLabel"></div>
     <button class="add-btn" onclick="openModal()" aria-label="予定を追加">＋</button>
   </div>
+  <div class="weather-bar" id="weatherBar"></div>
   <div id="eventList"><div class="empty"><span class="waddle">🐧</span> 読み込み中ペン…</div></div>
 </div>
 <div id="taskView">
@@ -330,6 +357,51 @@
       <button class="btn-cancel" onclick="closeModal()" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
       <button class="btn-save" onclick="saveEvent()" aria-label="保存する" title="保存する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
     </div>
+  </div>
+</div>
+<div class="modal-bg" id="taskModalBg" onclick="if(event.target===this)closeTaskModal()">
+  <div class="modal">
+    <div class="panel-handle"></div>
+    <h2>🐧 タスクを編集</h2>
+    <div class="owner-btns">
+      <div class="owner-btn active both" id="tob-both" onclick="setEditTaskOwner('both')">ふたり</div>
+      <div class="owner-btn yuki" id="tob-yuki" onclick="setEditTaskOwner('yuki')">ゆうき</div>
+      <div class="owner-btn miki" id="tob-miki" onclick="setEditTaskOwner('miki')">みき</div>
+    </div>
+    <div class="field"><label>やること</label><input type="text" id="etTitle" maxlength="100"></div>
+    <div class="row">
+      <div class="field"><label>締切日</label><input type="date" id="etDue"></div>
+      <div class="field"><label>時刻</label><input type="time" id="etDueTime"></div>
+    </div>
+    <div class="mini-opt" style="flex-wrap:wrap;">
+      <label><input type="checkbox" id="etRemOn" onchange="toggleEditTaskOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>リマインダー</label>
+      <select id="etRemMin" onchange="toggleEditTaskOpts()" style="display:none">
+        <option value="10">10分前</option>
+        <option value="30">30分前</option>
+        <option value="60">1時間前</option>
+        <option value="120">2時間前</option>
+        <option value="1440">1日前</option>
+        <option value="custom">カスタム</option>
+      </select>
+      <span id="etRemCustom" style="display:none;align-items:center;gap:4px;">
+        <input type="number" id="etRemVal" min="1" max="10080" value="15" style="width:58px;padding:4px 6px;border-radius:6px;border:1px solid #2b3345;background:#0f1218;color:#fff;font-size:16px;">
+        <select id="etRemUnit"><option value="1">分前</option><option value="60">時間前</option><option value="1440">日前</option></select>
+      </span>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeTaskModal()" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button class="btn-save" onclick="saveTaskEdit()" aria-label="保存する" title="保存する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
+    </div>
+  </div>
+</div>
+<div class="modal-bg" id="searchBg" onclick="if(event.target===this)closeSearch()">
+  <div class="modal">
+    <div class="panel-handle"></div>
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="予定・タスクを検索…" oninput="renderSearch()">
+      <button class="icon-btn" onclick="closeSearch()" aria-label="閉じる" style="height:40px;width:40px;flex:none;"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="search-res" id="searchRes"><div class="empty">キーワードを入れると予定とタスクを探すペン</div></div>
   </div>
 </div>
 <script>
@@ -926,6 +998,7 @@
   }
 
   function renderDayEvents() {
+    renderWeatherBar();
     const parts = selectedDate.split('-');
     const w = ['日','月','火','水','木','金','土'][new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2])).getDay()];
     document.getElementById('selectedLabel').textContent = Number(parts[1]) + '月' + Number(parts[2]) + '日（' + w + '）の予定';
@@ -1324,7 +1397,7 @@
     if (!t.done && t.remMin > 0 && t.due) due += '<span class="rem-tag">リマインド ' + remText(t.remMin) + '</span>';
     return '<div class="task-item ' + o + (t.done ? ' done' : '') + '">' +
       '<button class="task-check" onclick="toggleTask(\'' + t.id + '\')" aria-label="完了">' + ICON_CHECK + '</button>' +
-      '<div class="task-body"><div class="task-title">' + esc(t.title) + '</div>' +
+      '<div class="task-body" onclick="openTaskModal(\'' + t.id + '\')"><div class="task-title">' + esc(t.title) + '</div>' +
       '<div class="task-meta"><span><span class="owner-dot ' + o + '"></span>' + OWNER_LABEL[o] + '</span>' + due + '</div></div>' +
       '<button class="task-del" onclick="delTask(\'' + t.id + '\')" aria-label="削除">' + ICON_TRASH + '</button></div>';
   }
@@ -1512,9 +1585,263 @@
     view.addEventListener('touchend', end, { passive: true });
     view.addEventListener('touchcancel', end, { passive: true });
   })();
+  // ============================================================
+  // 1. 今日の東京の天気（カレンダーで今日を選んでいるときに1行表示）
+  // ============================================================
+  let weatherCache = null;
+  const WEATHER_KEY = 'penchan_weather_v1';
+  function wIcon(t, c) {
+    if (/雪|みぞれ/.test(t) || (c >= 71 && c <= 77) || c === 85 || c === 86) return '⛄';
+    if (/雷/.test(t) || c >= 95) return '⛈️';
+    if (/雨/.test(t) || (c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return '☔';
+    if (/晴/.test(t) && /くもり|曇/.test(t)) return '⛅';
+    if (/晴/.test(t) || c === 0) return '☀️';
+    return '☁️';
+  }
+  function wmoText(c) {
+    if (c === 0) return '晴れ';
+    if (c === 1 || c === 2) return '晴れ時々くもり';
+    if (c === 3) return 'くもり';
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return '雨';
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return '雪';
+    if (c >= 95) return '雷雨';
+    return 'くもり';
+  }
+  function renderWeatherBar() {
+    const bar = document.getElementById('weatherBar');
+    if (!bar) return;
+    if (selectedDate !== fmtDate(today) || !weatherCache) { bar.classList.remove('show'); return; }
+    const w = weatherCache;
+    const temp = (w.max != null && w.min != null) ? (w.max + '℃ / ' + w.min + '℃') : (w.max != null ? w.max + '℃' : '');
+    const pop = w.pop != null ? ('☔' + w.pop + '%') : '';
+    bar.innerHTML = '<div class="weather-main"><span>' + w.icon + '</span><span>東京 ' + esc(w.text) + '</span></div>' +
+      '<div class="weather-meta">' + (temp ? '<span>' + temp + '</span>' : '') + (pop ? '<span>' + pop + '</span>' : '') + '</div>';
+    bar.classList.add('show');
+  }
+  function loadWeather(force) {
+    const td = fmtDate(today);
+    if (!force) {
+      try {
+        const c = JSON.parse(localStorage.getItem(WEATHER_KEY) || 'null');
+        if (c && c.date === td && Date.now() - c.at < 15 * 60 * 1000) { weatherCache = c; renderWeatherBar(); return; }
+      } catch (e) {}
+    }
+    const pJma = fetch('https://www.jma.go.jp/bosai/forecast/data/forecast/130000.json').then(r => r.ok ? r.json() : null).catch(() => null);
+    const pOm = fetch('https://api.open-meteo.com/v1/forecast?latitude=35.6415&longitude=139.6982&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=1').then(r => r.ok ? r.json() : null).catch(() => null);
+    Promise.all([pJma, pOm]).then(([jma, om]) => {
+      let text = '', pop = null, max = null, min = null, omCode = null;
+      if (jma && jma[0] && Array.isArray(jma[0].timeSeries)) {
+        const ts = jma[0].timeSeries;
+        const a0 = ts[0] && ts[0].areas && (ts[0].areas.find(a => a.area && a.area.code === '130010') || ts[0].areas[0]);
+        if (a0 && a0.weathers && a0.weathers[0]) text = a0.weathers[0].replace(/　+/g, ' ').replace(/\s+/g, ' ').trim();
+        const a1 = ts[1] && ts[1].areas && (ts[1].areas.find(a => a.area && a.area.code === '130010') || ts[1].areas[0]);
+        if (a1 && Array.isArray(a1.pops) && Array.isArray(ts[1].timeDefines)) {
+          const ps = [];
+          ts[1].timeDefines.forEach((d, i) => { if (String(d).indexOf(td) === 0 && a1.pops[i] !== '' && a1.pops[i] != null) ps.push(Number(a1.pops[i])); });
+          if (ps.length) pop = Math.max.apply(null, ps);
+        }
+      }
+      if (om && om.daily) {
+        const d = om.daily;
+        if (d.weather_code && d.weather_code[0] != null) omCode = Number(d.weather_code[0]);
+        if (d.temperature_2m_max && d.temperature_2m_max[0] != null) max = Math.round(Number(d.temperature_2m_max[0]));
+        if (d.temperature_2m_min && d.temperature_2m_min[0] != null) min = Math.round(Number(d.temperature_2m_min[0]));
+        if (pop == null && d.precipitation_probability_max && d.precipitation_probability_max[0] != null) pop = Math.round(Number(d.precipitation_probability_max[0]));
+      }
+      if (!text && omCode != null) text = wmoText(omCode);
+      if (!text && max == null) return;
+      weatherCache = { date: td, at: Date.now(), text: text || 'くもり', icon: wIcon(text, omCode), max: max, min: min, pop: pop };
+      try { localStorage.setItem(WEATHER_KEY, JSON.stringify(weatherCache)); } catch (e) {}
+      renderWeatherBar();
+    });
+  }
+
+  // ============================================================
+  // 2. タスクのあとから編集モーダル
+  // ============================================================
+  let editTaskId = null, editTaskOwner = 'both';
+  function setEditTaskOwner(o) {
+    editTaskOwner = o;
+    ['both', 'yuki', 'miki'].forEach(k => document.getElementById('tob-' + k).classList.toggle('active', k === o));
+  }
+  function toggleEditTaskOpts() {
+    const on = document.getElementById('etRemOn').checked;
+    const sel = document.getElementById('etRemMin');
+    sel.style.display = on ? '' : 'none';
+    document.getElementById('etRemCustom').style.display = (on && sel.value === 'custom') ? 'inline-flex' : 'none';
+  }
+  function openTaskModal(id) {
+    const t = tasks.find(x => x.id === id);
+    if (!t || id.indexOf('tmp') === 0) return;
+    editTaskId = id;
+    setEditTaskOwner(OWNER_LABEL[t.owner] ? t.owner : 'both');
+    document.getElementById('etTitle').value = t.title || '';
+    document.getElementById('etDue').value = t.due || '';
+    document.getElementById('etDueTime').value = t.dueTime || '';
+    const rem = Number(t.remMin) || 0;
+    document.getElementById('etRemOn').checked = rem > 0;
+    const sel = document.getElementById('etRemMin');
+    if ([10, 30, 60, 120, 1440].indexOf(rem) >= 0) sel.value = String(rem);
+    else if (rem > 0) {
+      sel.value = 'custom';
+      if (rem % 1440 === 0) { document.getElementById('etRemVal').value = rem / 1440; document.getElementById('etRemUnit').value = '1440'; }
+      else if (rem % 60 === 0) { document.getElementById('etRemVal').value = rem / 60; document.getElementById('etRemUnit').value = '60'; }
+      else { document.getElementById('etRemVal').value = rem; document.getElementById('etRemUnit').value = '1'; }
+    } else sel.value = '60';
+    toggleEditTaskOpts();
+    document.getElementById('taskModalBg').classList.add('open');
+  }
+  function closeTaskModal() { document.getElementById('taskModalBg').classList.remove('open'); editTaskId = null; }
+  function saveTaskEdit() {
+    if (!editTaskId) return;
+    const t = tasks.find(x => x.id === editTaskId);
+    if (!t) { closeTaskModal(); return; }
+    const title = document.getElementById('etTitle').value.trim();
+    const due = document.getElementById('etDue').value || '';
+    const dueTime = due ? (document.getElementById('etDueTime').value || '') : '';
+    let remMin = 0;
+    if (document.getElementById('etRemOn').checked) {
+      const rv = document.getElementById('etRemMin').value;
+      remMin = rv === 'custom' ? Math.max(1, Number(document.getElementById('etRemVal').value || 15)) * Number(document.getElementById('etRemUnit').value || 1) : Number(rv);
+    }
+    if (!title) { toast('やることを書いてほしいペン'); return; }
+    if (remMin && !due) { toast('リマインダーには締切の日付が要るペン'); return; }
+    const prev = Object.assign({}, t);
+    const id = editTaskId;
+    t.title = title; t.owner = editTaskOwner; t.due = due; t.dueTime = dueTime; t.remMin = remMin;
+    closeTaskModal();
+    renderTasks(); syncTaskPills(); if (curTab === 'cal') { renderGrid(); renderDayEvents(); }
+    taskApi({ api: 'task_save', id: id, title: title, owner: editTaskOwner, due: due, dueTime: dueTime, remMin: remMin })
+      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); syncTaskPills(); if (curTab === 'cal') { renderGrid(); renderDayEvents(); } toast('保存したペン'); })
+      .catch(() => { Object.assign(t, prev); renderTasks(); syncTaskPills(); toast('保存できなかったペン…'); });
+  }
+
+  // ============================================================
+  // 3. 予定・タスクの検索モーダル
+  // ============================================================
+  function openSearch() {
+    document.getElementById('searchBg').classList.add('open');
+    const inp = document.getElementById('searchInput');
+    inp.value = '';
+    renderSearch();
+    setTimeout(() => inp.focus(), 60);
+  }
+  function closeSearch() { document.getElementById('searchBg').classList.remove('open'); }
+  function renderSearch() {
+    const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+    const box = document.getElementById('searchRes');
+    if (!q) { box.innerHTML = '<div class="empty">キーワードを入れると予定とタスクを探すペン</div>'; return; }
+    const seen = {}, evHits = [];
+    Object.keys(monthCache).forEach(k => {
+      (monthCache[k] || []).forEach(e => {
+        if (e.kind !== 'event') return;
+        if ((e.title || '').toLowerCase().indexOf(q) < 0) return;
+        const key = (e.id || '') + '|' + (e.startDate || e.date);
+        if (seen[key]) return; seen[key] = 1;
+        evHits.push(e);
+      });
+    });
+    evHits.sort((a, b) => (b.startDate || b.date || '').localeCompare(a.startDate || a.date || ''));
+    const tHits = tasks.filter(t => (t.title || '').toLowerCase().indexOf(q) >= 0);
+    if (!evHits.length && !tHits.length) { box.innerHTML = '<div class="empty">見つからなかったペン。</div>'; return; }
+    let html = '';
+    if (evHits.length) {
+      html += '<div class="search-group">予定（' + evHits.length + '件）</div>';
+      evHits.slice(0, 30).forEach(e => {
+        const ds = e.startDate || e.date;
+        const o = OWNER_LABEL[e.owner] ? e.owner : 'both';
+        const tm = e.allDay ? '終日' : ((e.startTime || '') + (e.endTime ? '〜' + e.endTime : ''));
+        html += '<div class="search-item" onclick="jumpSearchEvent(\'' + ds + '\')">' +
+          '<span class="owner-dot ' + o + '"></span>' +
+          '<div class="search-item-main"><div class="search-item-title">' + esc(e.title) + '</div>' +
+          '<div class="search-item-sub">' + ds.replace(/-/g, '/') + (tm ? ' ' + tm : '') + '・' + OWNER_LABEL[o] + '</div></div></div>';
+      });
+    }
+    if (tHits.length) {
+      html += '<div class="search-group">タスク（' + tHits.length + '件）</div>';
+      tHits.slice(0, 30).forEach(t => {
+        const o = OWNER_LABEL[t.owner] ? t.owner : 'both';
+        const sub = (t.done ? '完了済み' : (t.due ? dueText(t.due) + (t.dueTime ? ' ' + t.dueTime : '') + 'まで' : '締切なし')) + '・' + OWNER_LABEL[o];
+        html += '<div class="search-item" onclick="jumpSearchTask(\'' + t.id + '\',\'' + o + '\')">' +
+          '<span class="owner-dot ' + o + '"></span>' +
+          '<div class="search-item-main"><div class="search-item-title"' + (t.done ? ' style="text-decoration:line-through;opacity:.65"' : '') + '>' + esc(t.title) + '</div>' +
+          '<div class="search-item-sub">' + sub + '</div></div></div>';
+      });
+    }
+    box.innerHTML = html;
+  }
+  function jumpSearchEvent(ds) {
+    closeSearch();
+    const p = ds.split('-').map(Number);
+    selectedDate = ds; curYear = p[0]; curMonth = p[1];
+    if (curTab !== 'cal') switchTab('cal', false);
+    loadMonth();
+  }
+  function jumpSearchTask(id, owner) {
+    closeSearch();
+    if (curTab !== 'task') { taskOwner = owner; setTaskOwner(owner, false); switchTab('task', false); }
+    else setTaskOwner(owner, false);
+    setTimeout(() => openTaskModal(id), 60);
+  }
+
+  // ============================================================
+  // 4. 下に引っ張って更新（プル・トゥ・リフレッシュ）
+  // ============================================================
+  (function setupPullToRefresh() {
+    const bar = document.getElementById('ptrBar');
+    const txt = document.getElementById('ptrTxt');
+    let sx = 0, sy = 0, pulling = false, ready = false, armed = false;
+    window.addEventListener('touchstart', e => {
+      armed = pulling = ready = false;
+      if (e.touches.length !== 1 || window.scrollY > 2) return;
+      if (document.querySelector('.modal-bg.open, .confirm-bg.open')) return;
+      if (e.target && e.target.closest('.tabs, #tOwnerSeg, input, select, textarea')) return;
+      sx = e.touches[0].clientX; sy = e.touches[0].clientY; armed = true;
+    }, { passive: true });
+    window.addEventListener('touchmove', e => {
+      if (!armed) return;
+      if (isDragging) { armed = false; return; }
+      const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+      if (!pulling) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        if (dy > 0 && dy > Math.abs(dx) * 1.4 && window.scrollY <= 2) pulling = true;
+        else { armed = false; return; }
+      }
+      const dist = Math.min(84, dy * 0.55);
+      bar.style.transition = 'none';
+      bar.style.transform = 'translateY(' + (dist - 42) + 'px)';
+      ready = dist >= 48;
+      bar.classList.toggle('ready', ready);
+      txt.textContent = ready ? '離して更新' : '引っ張って更新';
+    }, { passive: true });
+    const end = () => {
+      if (!pulling) { armed = false; return; }
+      const go = ready;
+      armed = pulling = ready = false;
+      bar.style.transition = 'transform .2s ease-out';
+      if (go) {
+        bar.classList.remove('ready'); bar.classList.add('spin');
+        bar.style.transform = 'translateY(0)';
+        txt.textContent = '更新中…';
+        loadMonth(true); loadTasks(); loadWeather(true);
+        setTimeout(() => {
+          bar.style.transform = 'translateY(-100%)';
+          bar.classList.remove('spin');
+          toast('最新にしたペン');
+        }, 700);
+      } else {
+        bar.classList.remove('ready');
+        bar.style.transform = 'translateY(-100%)';
+      }
+    };
+    window.addEventListener('touchend', end, { passive: true });
+    window.addEventListener('touchcancel', end, { passive: true });
+  })();
+
   try { const o = localStorage.getItem('penchan_owner'); if (OWNER_PAGES.indexOf(o) >= 0) setTaskOwner(o, false); } catch (e) {}
   try { const c = JSON.parse(localStorage.getItem(TASK_CACHE) || 'null'); if (Array.isArray(c)) { tasks = c; updateBadge(); } } catch (e) {}
   try { if (localStorage.getItem('penchan_tab') === 'task') switchTab('task', false); } catch (e) {}
+  loadWeather(false);
 </script>
 </body>
 </html>
