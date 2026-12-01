@@ -1329,7 +1329,7 @@
     }
   }
   // タスクは「ふたり／ゆうき／みき」の3ページ。今のページの人の担当で追加する
-  const OWNER_PAGES = ['both', 'yuki', 'miki'];
+  var OWNER_PAGES = ['both', 'yuki', 'miki'];
   function taskLabel() {
     document.getElementById('monthLabel').textContent = '🐧 タスクボード';
     document.querySelectorAll('#swipeDots span').forEach((d, i) => d.classList.toggle('on', OWNER_PAGES[i] === taskOwner));
@@ -1567,7 +1567,7 @@
     strip.addEventListener('touchend', end, { passive: false });
     strip.addEventListener('touchcancel', end, { passive: true });
   }
-  const OWNER_COLOR = { both: '#f57c00', yuki: '#1e88e5', miki: '#e91e63' };
+  var OWNER_COLOR = { both: '#f57c00', yuki: '#1e88e5', miki: '#e91e63' };
   setupSwitchSlider(document.querySelector('.tabs'),
     () => [document.getElementById('tabCal'), document.getElementById('tabTask')],
     () => curTab === 'cal' ? 0 : 1,
@@ -1627,8 +1627,8 @@
   // ============================================================
   // 1. 東京の天気（今日から1週間分、選んだ日の予定一覧の上に1行表示）
   // ============================================================
-  let weatherCache = null; // { at, days: { 'YYYY-MM-DD': { text, icon, max, min, pop } } }
-  const WEATHER_KEY = 'penchan_weather_v2';
+  var weatherCache = null; // { at, days: { 'YYYY-MM-DD': { text, icon, max, min, pop } } }
+  var WEATHER_KEY = 'penchan_weather_v2';
   function wIcon(t, c) {
     if (/雪|みぞれ/.test(t) || (c >= 71 && c <= 77) || c === 85 || c === 86) return '⛄';
     if (/雷/.test(t) || c >= 95) return '⛈️';
@@ -1746,7 +1746,7 @@
   // ============================================================
   // 2. タスクのあとから編集モーダル
   // ============================================================
-  let editTaskId = null, editTaskOwner = 'both';
+  var editTaskId = null, editTaskOwner = 'both';
   function setEditTaskOwner(o) {
     editTaskOwner = o;
     ['both', 'yuki', 'miki'].forEach(k => document.getElementById('tob-' + k).classList.toggle('active', k === o));
