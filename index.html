@@ -108,8 +108,10 @@
   .mini-opt select { padding: 4px 8px; border-radius: 6px; border: 1px solid #2b3345; background: #0f1218; color: #eef1f6; font-size: 12px; }
   .row { display: flex; gap: 8px; }
   .row .field { flex: 1; }
-  .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
-  .modal-actions button { flex: 1; height: 44px; padding: 0; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
+  .modal-actions button { height: 44px; padding: 0; border-radius: 12px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .modal-actions .btn-cancel { flex: 0 0 64px; }
+  .modal-actions .btn-save { flex: 1; }
   .modal-actions button svg { width: 22px; height: 22px; display: block; }
   .btn-cancel { background: rgba(255,255,255,.14); color: #fff; }
   .btn-save { background: #fff; color: #131824; }
@@ -326,7 +328,7 @@
     </div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal()" aria-label="キャンセル" title="キャンセル"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      <button class="btn-save" onclick="saveEvent()" aria-label="保存する" title="保存する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>
+      <button class="btn-save" onclick="saveEvent()" aria-label="保存する" title="保存する"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg></button>
     </div>
   </div>
 </div>
