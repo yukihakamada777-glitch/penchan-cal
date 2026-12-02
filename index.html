@@ -341,6 +341,7 @@
   .lbl-chip { border: none; border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.07); color: #9aa6b8; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background .15s, color .15s; }
   .lbl-chip.active { color: #fff; background: #34405a; }
   .lbl-chip.active.lbl-work { background: #5c6bc0; }
+  .lbl-chip.active.lbl-practice { background: #c08400; }
   .lbl-chip.active.lbl-trip { background: #00897b; }
   .lbl-chip.active.lbl-outing { background: #2e7d32; }
   .lbl-chip.active.lbl-food { background: #d84315; }
@@ -495,6 +496,7 @@
       <div class="lbl-chips" id="fLabelChips">
         <button type="button" class="lbl-chip active" data-lbl="" onclick="setEventLabel('')">なし</button>
         <button type="button" class="lbl-chip lbl-work" data-lbl="work" onclick="setEventLabel('work')">💼 仕事</button>
+        <button type="button" class="lbl-chip lbl-practice" data-lbl="practice" onclick="setEventLabel('practice')">💃 練習</button>
         <button type="button" class="lbl-chip lbl-trip" data-lbl="trip" onclick="setEventLabel('trip')">✈️ 旅行</button>
         <button type="button" class="lbl-chip lbl-outing" data-lbl="outing" onclick="setEventLabel('outing')">🎡 お出かけ</button>
         <button type="button" class="lbl-chip lbl-food" data-lbl="food" onclick="setEventLabel('food')">🍽️ ごはん</button>
@@ -690,8 +692,9 @@
   let selectedLabel = '';
   let editingId = '';
   const EVENT_LABELS = {
-    work:   { name: '仕事',     icon: '💼', color: '#5c6bc0' },
-    trip:   { name: '旅行',     icon: '✈️', color: '#00897b' },
+    work:     { name: '仕事',     icon: '💼', color: '#5c6bc0' },
+    practice: { name: '練習',     icon: '💃', color: '#c08400' },
+    trip:     { name: '旅行',     icon: '✈️', color: '#00897b' },
     outing: { name: 'お出かけ', icon: '🎡', color: '#2e7d32' },
     food:   { name: 'ごはん',   icon: '🍽️', color: '#d84315' },
     event:  { name: 'イベント', icon: '🎉', color: '#8e24aa' },
