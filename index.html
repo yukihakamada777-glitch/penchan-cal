@@ -335,6 +335,38 @@
   .wx-h.now { background: rgba(255,255,255,.1); border-radius: 10px; }
   .wx-h { background: transparent; }
   .wx-h.now { background: rgba(255,255,255,.08); }
+
+  /* ===== ラベル・行き先・タスク繰り返し/非表示（2026/12/02） ===== */
+  .ev-pill.lbl-work, .span-bar.lbl-work { background: #5c6bc0; }
+  .ev-pill.lbl-trip, .span-bar.lbl-trip { background: #00897b; }
+  .ev-pill.lbl-outing, .span-bar.lbl-outing { background: #2e7d32; }
+  .ev-pill.lbl-food, .span-bar.lbl-food { background: #d84315; }
+  .ev-pill.lbl-event, .span-bar.lbl-event { background: #8e24aa; }
+  .ev-pill.lbl-errand, .span-bar.lbl-errand { background: #607d8b; }
+  .ev-odot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 3px; vertical-align: 1px; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.55); }
+  .ev-odot.yuki { background: #1e88e5; } .ev-odot.miki { background: #e91e63; } .ev-odot.both { background: #f57c00; }
+  .lbl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .lbl-chip { border: none; border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.07); color: #9aa6b8; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background .15s, color .15s; }
+  .lbl-chip.active { color: #fff; background: #34405a; }
+  .lbl-chip.active.lbl-work { background: #5c6bc0; }
+  .lbl-chip.active.lbl-trip { background: #00897b; }
+  .lbl-chip.active.lbl-outing { background: #2e7d32; }
+  .lbl-chip.active.lbl-food { background: #d84315; }
+  .lbl-chip.active.lbl-event { background: #8e24aa; }
+  .lbl-chip.active.lbl-errand { background: #607d8b; }
+  .place-input-row { display: flex; align-items: center; gap: 6px; }
+  .place-input-row input { flex: 1; }
+  .place-input-row input.is-empty { color: #8b96a9; }
+  .place-clear { width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(255,255,255,.1); color: #9aa6b8; font-size: 13px; cursor: pointer; display: none; align-items: center; justify-content: center; flex: none; }
+  .place-clear.show { display: flex; }
+  .place-chips { display: flex; gap: 5px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .place-chips::-webkit-scrollbar { display: none; }
+  .place-chip { flex: none; border: none; border-radius: 99px; padding: 4px 9px; font-size: 11px; background: rgba(255,255,255,.06); color: #8b96a9; cursor: pointer; }
+  .place-chip.active { background: #34405a; color: #fff; font-weight: 600; }
+  .ev-lbl-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; color: #fff; }
+  .ev-place-wx { font-size: 11px; color: #9aa6b8; margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ev-place-wx b { color: #dce3ee; font-weight: 600; }
+  .rec-tag, .hide-tag { font-size: 11px; color: #8b96a9; background: rgba(255,255,255,.06); padding: 1px 6px; border-radius: 6px; }
 </style>
 </head>
 <body>
@@ -389,6 +421,7 @@
         <div class="mini-opt" style="flex-wrap:wrap;">
           <label><input type="checkbox" id="tRemOn" onchange="toggleTaskOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>リマインダー</label>
           <select id="tRemMin" onchange="toggleTaskOpts()" style="display:none">
+            <option value="0">締切ちょうど</option>
             <option value="10">10分前</option>
             <option value="30">30分前</option>
             <option value="60" selected>1時間前</option>
@@ -400,6 +433,17 @@
             <input type="number" id="tRemVal" min="1" max="10080" value="15" style="width:58px;padding:4px 6px;border-radius:6px;border:1px solid #2b3345;background:#0f1218;color:#fff;font-size:16px;">
             <select id="tRemUnit"><option value="1">分前</option><option value="60">時間前</option><option value="1440">日前</option></select>
           </span>
+        </div>
+        <div class="mini-opt">
+          <label><input type="checkbox" id="tRecOn" onchange="toggleTaskOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>繰り返し</label>
+          <select id="tRecur" style="display:none">
+            <option value="daily">毎日</option>
+            <option value="weekly" selected>毎週</option>
+            <option value="monthly">毎月</option>
+          </select>
+        </div>
+        <div class="mini-opt">
+          <label><input type="checkbox" id="tShowCal" checked><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダーに表示</label>
         </div>
         <div class="mini-opt">
           <label><input type="checkbox" id="tNotify"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>LINE通知</label>
@@ -443,6 +487,26 @@
       <button type="button" class="miki" id="ob-miki" onclick="setOwner('miki')">みき</button>
     </div>
     <div class="field"><label>タイトル</label><input type="text" id="fTitle" placeholder="例：ご飯、旅行、〇〇誕生日🎂"></div>
+    <div class="field">
+      <label>ラベル</label>
+      <div class="lbl-chips" id="fLabelChips">
+        <button type="button" class="lbl-chip active" data-lbl="" onclick="setEventLabel('')">なし</button>
+        <button type="button" class="lbl-chip lbl-work" data-lbl="work" onclick="setEventLabel('work')">💼 仕事</button>
+        <button type="button" class="lbl-chip lbl-trip" data-lbl="trip" onclick="setEventLabel('trip')">✈️ 旅行</button>
+        <button type="button" class="lbl-chip lbl-outing" data-lbl="outing" onclick="setEventLabel('outing')">🎡 お出かけ</button>
+        <button type="button" class="lbl-chip lbl-food" data-lbl="food" onclick="setEventLabel('food')">🍽️ ごはん</button>
+        <button type="button" class="lbl-chip lbl-event" data-lbl="event" onclick="setEventLabel('event')">🎉 イベント</button>
+        <button type="button" class="lbl-chip lbl-errand" data-lbl="errand" onclick="setEventLabel('errand')">🏥 用事</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>行き先（7日以内なら天気を自動表示）</label>
+      <div class="place-input-row">
+        <input type="text" id="fPlace" class="is-empty" placeholder="行き先（未設定）" maxlength="60" oninput="onPlaceInput()">
+        <button type="button" class="place-clear" id="fPlaceClear" onclick="setPlaceVal('')" aria-label="行き先をクリア">✕</button>
+      </div>
+      <div class="place-chips" id="fPlaceChips"></div>
+    </div>
     <div class="row">
       <div class="field"><label>開始日</label><input type="date" id="fDate" onchange="syncEndDate()"></div>
       <div class="field"><label>終了日</label><input type="date" id="fEndDate"></div>
@@ -459,6 +523,7 @@
         <div class="mini-opt" style="flex-wrap:wrap;">
           <label><input type="checkbox" id="fRemOn" checked onchange="toggleMiniOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>リマインダー</label>
           <select id="fRemMin" onchange="toggleMiniOpts()">
+            <option value="0">開始ちょうど</option>
             <option value="10">10分前</option>
             <option value="30">30分前</option>
             <option value="60" selected>1時間前</option>
@@ -512,6 +577,7 @@
     <div class="mini-opt" style="flex-wrap:wrap;">
           <label><input type="checkbox" id="etRemOn" onchange="toggleEditTaskOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>リマインダー</label>
           <select id="etRemMin" onchange="toggleEditTaskOpts()" style="display:none">
+            <option value="0">締切ちょうど</option>
             <option value="10">10分前</option>
             <option value="30">30分前</option>
             <option value="60">1時間前</option>
@@ -523,6 +589,17 @@
             <input type="number" id="etRemVal" min="1" max="10080" value="15" style="width:58px;padding:4px 6px;border-radius:6px;border:1px solid #2b3345;background:#0f1218;color:#fff;font-size:16px;">
             <select id="etRemUnit"><option value="1">分前</option><option value="60">時間前</option><option value="1440">日前</option></select>
           </span>
+        </div>
+        <div class="mini-opt">
+          <label><input type="checkbox" id="etRecOn" onchange="toggleEditTaskOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>繰り返し</label>
+          <select id="etRecur" style="display:none">
+            <option value="daily">毎日</option>
+            <option value="weekly">毎週</option>
+            <option value="monthly">毎月</option>
+          </select>
+        </div>
+        <div class="mini-opt">
+          <label><input type="checkbox" id="etShowCal" checked><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダーに表示</label>
         </div>
         <div class="mini-opt"><label><input type="checkbox" id="etNotify"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>LINE通知</label></div>
       </div>
@@ -580,9 +657,9 @@
               .then(r => r.json()).then(d => { if (d && d.error) return; if (ok) ok(d); })
               .catch(e => { if (ng) ng(e); });
           },
-          saveWebEvent: (eventId, dateStr, endDateStr, startTime, endTime, allDay, title, owner, remMin, recur, notify) => {
+          saveWebEvent: (eventId, dateStr, endDateStr, startTime, endTime, allDay, title, owner, remMin, recur, notify, label, place, placeGeo) => {
             if (!API_KEY) { showNeedLineMsg(); return; }
-            fetch(GAS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ api: 'save', k: API_KEY, eventId, dateStr, endDateStr, startTime, endTime, allDay, title, owner, remMin, recur, notify: !!notify }) })
+            fetch(GAS_API, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ api: 'save', k: API_KEY, eventId, dateStr, endDateStr, startTime, endTime, allDay, title, owner, remMin, recur, notify: !!notify, label: label || '', place: place || '', placeGeo: placeGeo || '' }) })
               .then(r => r.json()).then(d => { if (d && d.error) throw new Error(d.error); if (ok) ok(d); })
               .catch(e => { if (ng) ng(e); });
           },
@@ -603,7 +680,145 @@
   let curMonth = today.getMonth() + 1;
   let selectedDate = fmtDate(today);
   let selectedOwner = 'both';
+  let selectedLabel = '';
   let editingId = '';
+  const EVENT_LABELS = {
+    work:   { name: '仕事',     icon: '💼', color: '#5c6bc0' },
+    trip:   { name: '旅行',     icon: '✈️', color: '#00897b' },
+    outing: { name: 'お出かけ', icon: '🎡', color: '#2e7d32' },
+    food:   { name: 'ごはん',   icon: '🍽️', color: '#d84315' },
+    event:  { name: 'イベント', icon: '🎉', color: '#8e24aa' },
+    errand: { name: '用事',     icon: '🏥', color: '#607d8b' }
+  };
+  const PLACE_PRESETS = [
+    { name: '東京',   lat: 35.6812, lon: 139.7671 },
+    { name: '埼玉',   lat: 35.8617, lon: 139.6455 },
+    { name: '横浜',   lat: 35.4437, lon: 139.6380 },
+    { name: '鎌倉',   lat: 35.3192, lon: 139.5467 },
+    { name: '箱根',   lat: 35.2323, lon: 139.1069 },
+    { name: '舞浜',   lat: 35.6329, lon: 139.8804 },
+    { name: '軽井沢', lat: 36.3489, lon: 138.5970 },
+    { name: '熱海',   lat: 35.0962, lon: 139.0717 },
+    { name: '日光',   lat: 36.7199, lon: 139.6982 },
+    { name: '大阪',   lat: 34.6937, lon: 135.5023 },
+    { name: '京都',   lat: 35.0116, lon: 135.7681 },
+    { name: '札幌',   lat: 43.0618, lon: 141.3545 },
+    { name: '福岡',   lat: 33.5902, lon: 130.4017 },
+    { name: '沖縄',   lat: 26.2124, lon: 127.6809 }
+  ];
+  const TASK_RECUR_LABEL = { daily: '毎日', weekly: '毎週', monthly: '毎月' };
+  function setEventLabel(l) {
+    selectedLabel = EVENT_LABELS[l] ? l : '';
+    document.querySelectorAll('#fLabelChips .lbl-chip').forEach(b => b.classList.toggle('active', b.dataset.lbl === selectedLabel));
+  }
+  function onPlaceInput() {
+    const inp = document.getElementById('fPlace');
+    const v = (inp && inp.value || '').trim();
+    if (inp) inp.classList.toggle('is-empty', !v);
+    const clr = document.getElementById('fPlaceClear');
+    if (clr) clr.classList.toggle('show', !!v);
+    document.querySelectorAll('#fPlaceChips .place-chip').forEach(b => b.classList.toggle('active', b.dataset.p === v));
+  }
+  function setPlaceVal(v) {
+    const inp = document.getElementById('fPlace');
+    if (!inp) return;
+    inp.value = (v && inp.value.trim() === v) ? '' : (v || '');
+    onPlaceInput();
+  }
+  (function initPlaceChips() {
+    const box = document.getElementById('fPlaceChips');
+    if (!box) return;
+    box.innerHTML = PLACE_PRESETS.map(p => '<button type="button" class="place-chip" data-p="' + p.name + '" onclick="setPlaceVal(\'' + p.name + '\')">' + p.name + '</button>').join('');
+  })();
+  function lookupPlaceGeo(place) {
+    const p = String(place || '').trim();
+    if (!p) return '';
+    const hit = PLACE_PRESETS.find(x => x.name === p || p.indexOf(x.name) === 0);
+    if (hit) return hit.lat + ',' + hit.lon;
+    try {
+      const gc = JSON.parse(localStorage.getItem('penchan_place_geo_v1') || '{}');
+      if (gc[p]) return gc[p];
+    } catch (e) {}
+    return '';
+  }
+  var placeWxMem = {};
+  var placeWxInflight = {};
+  function getPlaceWxCached(place, ds) {
+    const p = String(place || '').trim();
+    if (!p) return null;
+    let obj = placeWxMem[p];
+    if (!obj) {
+      try {
+        const all = JSON.parse(localStorage.getItem('penchan_place_wx_v1') || '{}');
+        if (all[p]) { obj = all[p]; placeWxMem[p] = obj; }
+      } catch (e) {}
+    }
+    if (obj && Date.now() - obj.at < 30 * 60 * 1000 && obj.days && obj.days[ds]) return obj.days[ds];
+    return null;
+  }
+  function fmtPlaceWxText(w) {
+    if (!w) return '';
+    const temp = (w.max != null && w.min != null) ? (w.max + '℃/' + w.min + '℃') : '';
+    const pop = w.pop != null ? ('☔' + w.pop + '%') : '';
+    return w.icon + ' ' + esc(w.text) + (temp ? ' ' + temp : '') + (pop ? ' ' + pop : '');
+  }
+  function updatePlaceWxDom(place, ds, w) {
+    document.querySelectorAll('[data-place-wx]').forEach(el => {
+      if (el.dataset.placeName === place && el.dataset.placeDate === ds) {
+        el.innerHTML = '📍 <b>' + esc(place) + '</b>' + (w ? ' <span>' + fmtPlaceWxText(w) + '</span>' : '');
+      }
+    });
+  }
+  function loadPlaceWeather(place, placeGeo, ds) {
+    const p = String(place || '').trim();
+    if (!p || !ds) return;
+    const cached = getPlaceWxCached(p, ds);
+    if (cached) { updatePlaceWxDom(p, ds, cached); return; }
+    if (placeWxInflight[p]) return;
+    placeWxInflight[p] = true;
+    const fetchByGeo = geoStr => {
+      const parts = String(geoStr || '').split(',').map(Number);
+      if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) { delete placeWxInflight[p]; return; }
+      const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + parts[0] + '&longitude=' + parts[1] +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&forecast_days=7';
+      fetchJsonTimeout(url, 5000).then(om => {
+        delete placeWxInflight[p];
+        if (!om || !om.daily || !Array.isArray(om.daily.time)) return;
+        const d = om.daily, days = {};
+        d.time.forEach((dayStr, i) => {
+          const code = d.weather_code ? Number(d.weather_code[i]) : null;
+          const text = code != null ? wmoText(code) : 'くもり';
+          days[dayStr] = {
+            text: text, icon: wIcon(text, code),
+            max: d.temperature_2m_max && d.temperature_2m_max[i] != null ? Math.round(Number(d.temperature_2m_max[i])) : null,
+            min: d.temperature_2m_min && d.temperature_2m_min[i] != null ? Math.round(Number(d.temperature_2m_min[i])) : null,
+            pop: d.precipitation_probability_max && d.precipitation_probability_max[i] != null ? Math.round(Number(d.precipitation_probability_max[i])) : null
+          };
+        });
+        const entry = { at: Date.now(), days: days };
+        placeWxMem[p] = entry;
+        try {
+          const all = JSON.parse(localStorage.getItem('penchan_place_wx_v1') || '{}');
+          all[p] = entry;
+          localStorage.setItem('penchan_place_wx_v1', JSON.stringify(all));
+        } catch (e) {}
+        if (days[ds]) updatePlaceWxDom(p, ds, days[ds]);
+      });
+    };
+    const geo = placeGeo || lookupPlaceGeo(p);
+    if (geo) { fetchByGeo(geo); return; }
+    fetchJsonTimeout('https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(p) + '&count=1&language=ja&format=json', 5000).then(res => {
+      const r = res && Array.isArray(res.results) && res.results[0];
+      if (!r) { delete placeWxInflight[p]; return; }
+      const g = r.latitude + ',' + r.longitude;
+      try {
+        const gc = JSON.parse(localStorage.getItem('penchan_place_geo_v1') || '{}');
+        gc[p] = g;
+        localStorage.setItem('penchan_place_geo_v1', JSON.stringify(gc));
+      } catch (e) {}
+      fetchByGeo(g);
+    });
+  }
   let monthCache = {};
   let prefetched = false;
   // 前回の予定をスマホに保存しておき、開いた瞬間に表示する
@@ -1119,9 +1334,14 @@
         const maxSingle = Math.max(1, 3 - maxLanesPerCol[colIdx]);
         singleEvs.slice(0, maxSingle).forEach(e => {
           const p = document.createElement('div');
-          const cls = isUserBday(e) ? ' bday' : (e.kind==='holiday' ? ' holiday' : (e.kind==='season' ? ' season' : (e.kind==='penguin' ? ' penguin' : (e.kind==='task' ? ' task ' + (e.owner || 'both') : (' ' + (e.owner || 'both'))))));
+          const hasLbl = e.kind === 'event' && !isUserBday(e) && e.label && EVENT_LABELS[e.label];
+          const cls = isUserBday(e) ? ' bday' : (e.kind==='holiday' ? ' holiday' : (e.kind==='season' ? ' season' : (e.kind==='penguin' ? ' penguin' : (e.kind==='task' ? ' task ' + (e.owner || 'both') : (hasLbl ? ' lbl-' + e.label : (' ' + (e.owner || 'both')))))));
           p.className = 'ev-pill' + cls + (String(e.id).indexOf('tmp_') === 0 ? ' pending' : '');
-          p.textContent = (isUserBday(e) && e.title.indexOf('🎂') < 0 ? '🎂' : '') + e.title;
+          if (hasLbl) {
+            p.innerHTML = '<span class="ev-odot ' + (e.owner || 'both') + '"></span>' + esc(e.title);
+          } else {
+            p.textContent = (isUserBday(e) && e.title.indexOf('🎂') < 0 ? '🎂' : '') + e.title;
+          }
           cell.appendChild(p);
         });
         if (singleEvs.length > maxSingle) {
@@ -1141,11 +1361,17 @@
         const sd = e.startDate || e.date, ed = e.endDate || e.date;
         const isOtherBar = (ed < mStart || sd > mEnd);
         const bar = document.createElement('div');
-        const cls = isUserBday(e) ? ' bday' : (' ' + (e.owner || 'both'));
+        const hasLbl = e.kind === 'event' && !isUserBday(e) && e.label && EVENT_LABELS[e.label];
+        const cls = isUserBday(e) ? ' bday' : (hasLbl ? (' lbl-' + e.label) : (' ' + (e.owner || 'both')));
         bar.className = 'span-bar' + cls + (sp.contL ? ' cont-l' : '') + (sp.contR ? ' cont-r' : '') + (isOtherBar ? ' other' : '') + (String(e.id).indexOf('tmp_') === 0 ? ' pending' : '');
         bar.style.top = (28 + sp.lane * 17) + 'px';
         bar.style.left = 'calc(' + (sp.c1 * 100 / 7) + '% + ' + (sp.contL ? 0 : 2) + 'px)';
         bar.style.width = 'calc(' + ((sp.c2 - sp.c1 + 1) * 100 / 7) + '% - ' + ((sp.contL ? 0 : 2) + (sp.contR ? 0 : 2)) + 'px)';
+        if (hasLbl) {
+          const dot = document.createElement('span');
+          dot.className = 'ev-odot ' + (e.owner || 'both');
+          bar.appendChild(dot);
+        }
         const lbl = document.createElement('span');
         lbl.textContent = (isUserBday(e) && e.title.indexOf('🎂') < 0 ? '🎂' : '') + e.title;
         bar.appendChild(lbl);
@@ -1166,17 +1392,28 @@
     const evs = dayEvents(selectedDate);
     if (!evs.length) { list.innerHTML = '<div class="empty">予定はないペン。</div>' + tipHtml(selectedDate); return; }
     list.innerHTML = '';
+    const todayYmd = fmtDate(today);
+    const tdParts = todayYmd.split('-').map(Number), sdParts = selectedDate.split('-').map(Number);
+    const diffDaysFromToday = Math.round((new Date(sdParts[0], sdParts[1] - 1, sdParts[2]) - new Date(tdParts[0], tdParts[1] - 1, tdParts[2])) / 86400000);
+    const inWxWindow = diffDaysFromToday >= 0 && diffDaysFromToday <= 6;
     evs.forEach(e => {
       const div = document.createElement('div');
       div.className = 'ev-item';
-      const ownerLabel = e.owner === 'yuki' ? 'ゆうき' : (e.owner === 'miki' ? 'みき' : 'ふたり');
-      div.style.borderLeftColor = isUserBday(e) ? '#ffb300' : (e.kind === 'holiday' ? '#b93b3b' : (e.kind === 'season' ? '#2e7d5b' : (e.kind === 'penguin' ? '#64748b' : (e.owner === 'yuki' ? '#1e88e5' : (e.owner === 'miki' ? '#e91e63' : '#f57c00')))));
+      const lblInfo = (e.kind === 'event' && !isUserBday(e) && e.label && EVENT_LABELS[e.label]) ? EVENT_LABELS[e.label] : null;
+      div.style.borderLeftColor = isUserBday(e) ? '#ffb300' : (e.kind === 'holiday' ? '#b93b3b' : (e.kind === 'season' ? '#2e7d5b' : (e.kind === 'penguin' ? '#64748b' : (lblInfo ? lblInfo.color : (e.owner === 'yuki' ? '#1e88e5' : (e.owner === 'miki' ? '#e91e63' : '#f57c00'))))));
       const isMulti = e.startDate && e.endDate && e.startDate !== e.endDate;
       const sd = isMulti ? e.startDate.slice(5).replace('-','/') : '';
       const ed = isMulti ? e.endDate.slice(5).replace('-','/') : '';
       const timeStr = isMulti ? (e.allDay ? sd + '〜' + ed + ' 終日' : sd + ' ' + e.startTime + ' 〜 ' + ed + ' ' + e.endTime) : (e.allDay ? '終日' : e.startTime + ' 〜 ' + e.endTime);
       const subText = e.kind==='holiday' ? '日本の祝日' : (e.kind==='season' ? '季節の行事' : (e.kind==='penguin' ? 'ペンギンにまつわる日' : (e.kind==='task' ? '締切' + (e.startTime ? ' ' + e.startTime : '') : timeStr)));
-      div.innerHTML = '<div><div class="ev-time">' + subText + '</div><div class="ev-name">' + esc(e.title) + '</div></div>';
+      const lblHtml = lblInfo ? ('<span class="ev-lbl-tag" style="background:' + lblInfo.color + '"><span class="ev-odot ' + (e.owner || 'both') + '" style="margin-right:1px"></span>' + lblInfo.icon + ' ' + lblInfo.name + '</span>') : '';
+      let placeHtml = '';
+      if (e.kind === 'event' && e.place) {
+        const cachedW = inWxWindow ? getPlaceWxCached(e.place, selectedDate) : null;
+        placeHtml = '<div class="ev-place-wx" data-place-wx="1" data-place-name="' + esc(e.place) + '" data-place-date="' + selectedDate + '">📍 <b>' + esc(e.place) + '</b>' + (cachedW ? ' <span>' + fmtPlaceWxText(cachedW) + '</span>' : (inWxWindow ? ' <span>天気取得中…</span>' : '')) + '</div>';
+        if (inWxWindow && !cachedW) setTimeout(() => loadPlaceWeather(e.place, e.placeGeo || '', selectedDate), 10);
+      }
+      div.innerHTML = '<div><div class="ev-time">' + subText + lblHtml + '</div><div class="ev-name">' + esc(e.title) + '</div>' + placeHtml + '</div>';
       if (e.kind === 'task') {
         div.classList.add('editable');
         div.onclick = () => goPage(1 + Math.max(0, OWNER_PAGES.indexOf(e.owner || 'both')));
@@ -1227,7 +1464,7 @@
   setInterval(() => { const now = new Date(); if (fmtDate(now) !== fmtDate(today)) { const wasToday = selectedDate === fmtDate(today); today = now; if (wasToday) selectedDate = fmtDate(today); updateTodayIcon(); renderGrid(); renderDayEvents(); } }, 60000);
   function goToday(){ curYear = today.getFullYear(); curMonth = today.getMonth()+1; selectedDate = fmtDate(today); loadMonth(); }
   function syncEndDate(){ const s = document.getElementById('fDate').value; const e = document.getElementById('fEndDate'); if (!e.value || e.value < s) e.value = s; }
-  function fillModal(title, d1, d2, allDay, st, et, owner, heading, remMin, recur){
+  function fillModal(title, d1, d2, allDay, st, et, owner, heading, remMin, recur, label, place){
     document.getElementById('modalTitle').textContent = heading;
     document.getElementById('fTitle').value = title;
     document.getElementById('fDate').value = d1;
@@ -1235,10 +1472,13 @@
     document.getElementById('fAllDay').checked = allDay;
     document.getElementById('fStart').value = st;
     document.getElementById('fEnd').value = et;
+    setEventLabel(label || '');
+    const plEl = document.getElementById('fPlace');
+    if (plEl) { plEl.value = place || ''; onPlaceInput(); }
     const rm = (remMin === undefined || remMin === null) ? 60 : Number(remMin);
-    document.getElementById('fRemOn').checked = rm > 0;
-    const v = rm > 0 ? rm : 60;
-    if ([10, 30, 60, 120, 1440].indexOf(v) >= 0) {
+    document.getElementById('fRemOn').checked = rm >= 0;
+    const v = rm >= 0 ? rm : 60;
+    if ([0, 10, 30, 60, 120, 1440].indexOf(v) >= 0) {
       document.getElementById('fRemMin').value = String(v);
     } else {
       document.getElementById('fRemMin').value = 'custom';
@@ -1295,9 +1535,9 @@
   function saveLastRemMin(v){
     try { localStorage.setItem('penchan_last_rem', String(v)); } catch (e) {}
   }
-  function openModal(){ editingId = ''; fillModal('', selectedDate, selectedDate, false, '12:00', '13:00', 'both', '🐧 予定を追加', getLastRemMin(), ''); }
-  function openModalRange(d1, d2){ editingId = ''; fillModal('', d1, d2, d1 !== d2, '12:00', '13:00', 'both', '🐧 予定を追加', getLastRemMin(), ''); }
-  function openEditModal(e){ editingId = e.id; fillModal(e.title, e.startDate || e.date, e.endDate || e.date, !!e.allDay, e.startTime || '12:00', e.endTime || '13:00', e.owner || 'both', '🐧 予定を編集', e.remMin, e.recur); }
+  function openModal(){ editingId = ''; fillModal('', selectedDate, selectedDate, false, '12:00', '13:00', 'both', '🐧 予定を追加', getLastRemMin(), '', '', ''); }
+  function openModalRange(d1, d2){ editingId = ''; fillModal('', d1, d2, d1 !== d2, '12:00', '13:00', 'both', '🐧 予定を追加', getLastRemMin(), '', '', ''); }
+  function openEditModal(e){ editingId = e.id; fillModal(e.title, e.startDate || e.date, e.endDate || e.date, !!e.allDay, e.startTime || '12:00', e.endTime || '13:00', e.owner || 'both', '🐧 予定を編集', e.remMin, e.recur, e.label || '', e.place || ''); }
   function closeModal(fromPop){
     document.getElementById('modalBg').classList.remove('open');
     resetModalViewport();
@@ -1386,7 +1626,7 @@
     const endTime = document.getElementById('fEnd').value;
     const targetEditId = editingId;
     const owner = selectedOwner;
-    let remMin = 0;
+    let remMin = -1;
     if (document.getElementById('fRemOn').checked) {
       const rv = document.getElementById('fRemMin').value;
       remMin = rv === 'custom'
@@ -1396,6 +1636,9 @@
     saveLastRemMin(remMin);
     const recur = document.getElementById('fRecOn').checked ? document.getElementById('fRecur').value : '';
     const notify = document.getElementById('fNotify').checked;
+    const label = selectedLabel || '';
+    const place = (document.getElementById('fPlace').value || '').trim().slice(0, 60);
+    const placeGeo = place ? lookupPlaceGeo(place) : '';
     const backup = snapshot();
 
     // 楽観的UI：0秒で反映
@@ -1411,7 +1654,8 @@
       (monthCache[k] = monthCache[k] || []).push({
         id: tmpId, kind: 'event', owner: owner, title: title, allDay: allDay,
         date: fmtDate(cur), startDate: dateStr, endDate: endDateStr,
-        startTime: allDay ? '' : startTime, endTime: allDay ? '' : endTime
+        startTime: allDay ? '' : startTime, endTime: allDay ? '' : endTime,
+        remMin: remMin, recur: recur, label: label, place: place, placeGeo: placeGeo
       });
       cur.setDate(cur.getDate() + 1); g++;
     }
@@ -1421,7 +1665,7 @@
     google.script.run
       .withSuccessHandler(() => { toast('保存したペン。'); refresh(); })
       .withFailureHandler(() => { monthCache = backup; renderGrid(); renderDayEvents(); toast('保存できなかったペン。もう一回お願いペン。'); })
-      .saveWebEvent(targetEditId, dateStr, endDateStr, startTime, endTime, allDay, title, owner, remMin, recur, notify);
+      .saveWebEvent(targetEditId, dateStr, endDateStr, startTime, endTime, allDay, title, owner, remMin, recur, notify, label, place, placeGeo);
   }
   // アプリに戻ってきたら日付の更新と最新の予定の読み直し
   document.addEventListener('visibilitychange', () => {
@@ -1440,7 +1684,7 @@
   // タスクボード（ふたりのToDo）2026/12/01 改：締切・カレンダー表示
   // ============================================================
   let curTab = 'cal', taskOwner = 'both', tasks = [], showDone = false;
-  const TASK_CACHE = 'penchan_tasks_v1';
+  const TASK_CACHE = 'penchan_tasks_v2';
   const OWNER_LABEL = { yuki: 'ゆうき', miki: 'みき', both: 'ふたり' };
   const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
   const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
@@ -1449,11 +1693,13 @@
   // 締切の時刻つき：期限切れの判定は時刻があればその時刻、なければその日の終わり
   function taskDueMs(t) { if (!t.due) return 0; const p = t.due.split('-').map(Number); if (t.dueTime) { const q = t.dueTime.split(':').map(Number); return new Date(p[0], p[1]-1, p[2], q[0], q[1]).getTime(); } return new Date(p[0], p[1]-1, p[2] + 1).getTime(); }
   function taskOverdue(t) { return !!t.due && !t.done && Date.now() >= taskDueMs(t); }
-  function remText(m) { return (m >= 1440 && m % 1440 === 0) ? (m / 1440) + '日前' : ((m >= 60 && m % 60 === 0) ? (m / 60) + '時間前' : m + '分前'); }
+  function remText(m) { return m === 0 ? '締切ちょうど' : ((m >= 1440 && m % 1440 === 0) ? (m / 1440) + '日前' : ((m >= 60 && m % 60 === 0) ? (m / 60) + '時間前' : m + '分前')); }
   function toggleTaskOpts() {
     const on = document.getElementById('tRemOn').checked, sel = document.getElementById('tRemMin');
     sel.style.display = on ? '' : 'none';
     document.getElementById('tRemCustom').style.display = (on && sel.value === 'custom') ? 'inline-flex' : 'none';
+    const recSel = document.getElementById('tRecur');
+    if (recSel) recSel.style.display = document.getElementById('tRecOn').checked ? '' : 'none';
   }
   function dueText(d) {
     if (!d) return '';
@@ -1543,7 +1789,7 @@
   function syncTaskPills() {
     Object.keys(monthCache).forEach(k => { monthCache[k] = (monthCache[k] || []).filter(e => e.kind !== 'task'); });
     tasks.forEach(t => {
-      if (t.done || !t.due) return;
+      if (t.done || !t.due || t.showCal === false) return;
       const p = t.due.split('-').map(Number);
       const key = ymKey(p[0], p[1]);
       if (!monthCache[key]) return;
@@ -1568,7 +1814,9 @@
       const label = t.done ? dueText(t.due) + tm : (over ? '期限切れ ' + dueText(t.due) + tm : (t.due === today ? '今日' + tm + 'まで' : dueText(t.due) + tm + 'まで'));
       due = '<span class="due' + cls + '">' + label + '</span>';
     }
-    if (!t.done && t.remMin > 0 && t.due) due += '<span class="rem-tag" title="リマインド ' + remText(t.remMin) + '" aria-label="リマインド ' + remText(t.remMin) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;vertical-align:-2px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>';
+    if (!t.done && t.remMin >= 0 && t.due) due += '<span class="rem-tag" title="リマインド ' + remText(t.remMin) + '" aria-label="リマインド ' + remText(t.remMin) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;vertical-align:-2px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>';
+    if (t.recur && TASK_RECUR_LABEL[t.recur]) due += '<span class="rec-tag">🔁 ' + TASK_RECUR_LABEL[t.recur] + '</span>';
+    if (t.showCal === false) due += '<span class="hide-tag">カレンダー非表示</span>';
     return '<div class="task-item ' + o + (t.done ? ' done' : '') + '">' +
       '<button class="task-check" onclick="toggleTask(\'' + t.id + '\')" aria-label="完了">' + ICON_CHECK + '</button>' +
       '<div class="task-body" onclick="openTaskModal(\'' + t.id + '\')"><div class="task-title">' + esc(t.title) + '</div>' +
@@ -1596,26 +1844,29 @@
     const due = dueEl.value || '';
     const timeEl = document.getElementById('tDueTime');
     const dueTime = due ? (timeEl.value || '') : '';
-    let remMin = 0;
+    let remMin = -1;
     if (document.getElementById('tRemOn').checked) {
       const rv = document.getElementById('tRemMin').value;
       remMin = rv === 'custom' ? Math.max(1, Number(document.getElementById('tRemVal').value || 15)) * Number(document.getElementById('tRemUnit').value || 1) : Number(rv);
     }
+    const recur = document.getElementById('tRecOn').checked ? document.getElementById('tRecur').value : '';
+    const showCal = document.getElementById('tShowCal').checked;
     const notify = document.getElementById('tNotify').checked;
     if (!title) { toast('やることを書いてほしいペン'); return; }
-    if (remMin && !due) { toast('リマインダーには締切の日付が要るペン'); return; }
+    if (remMin >= 0 && !due) { toast('リマインダーには締切の日付が要るペン'); return; }
+    if (recur && !due) { toast('繰り返しには締切の日付が要るペン'); return; }
     inp.value = ''; dueEl.value = ''; timeEl.value = '';
-    const tmp = { id: 'tmp' + Date.now(), title: title, owner: taskOwner, done: false, createdAt: Date.now(), doneAt: 0, due: due, dueTime: dueTime, remMin: remMin };
+    const tmp = { id: 'tmp' + Date.now(), title: title, owner: taskOwner, done: false, createdAt: Date.now(), doneAt: 0, due: due, dueTime: dueTime, remMin: remMin, recur: recur, showCal: showCal };
     tasks.unshift(tmp); renderTasks();
-    taskApi({ api: 'task_save', title: title, owner: taskOwner, due: due, dueTime: dueTime, remMin: remMin, notify: notify })
-      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); toast('タスクを追加したペン'); })
+    taskApi({ api: 'task_save', title: title, owner: taskOwner, due: due, dueTime: dueTime, remMin: remMin, recur: recur, showCal: showCal, notify: notify })
+      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); syncTaskPills(); toast('タスクを追加したペン'); })
       .catch(() => { tasks = tasks.filter(t => t.id !== tmp.id); renderTasks(); inp.value = title; dueEl.value = due; timeEl.value = dueTime; toast('追加できなかったペン…'); });
   }
   function toggleTask(id) {
     const t = tasks.find(x => x.id === id); if (!t || id.indexOf('tmp') === 0) return;
     const next = !t.done; t.done = next; t.doneAt = next ? Date.now() : 0; renderTasks();
     taskApi({ api: 'task_save', id: id, done: next })
-      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); if (next) toast('おつかれさまペン'); })
+      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); syncTaskPills(); if (next) toast(d.nextDue ? ('おつかれさまペン！次回 ' + dueText(d.nextDue) + ' を作ったペン') : 'おつかれさまペン'); })
       .catch(() => { t.done = !next; renderTasks(); toast('保存できなかったペン…'); });
   }
   function delTask(id) {
@@ -2097,6 +2348,8 @@
     const sel = document.getElementById('etRemMin');
     sel.style.display = on ? '' : 'none';
     document.getElementById('etRemCustom').style.display = (on && sel.value === 'custom') ? 'inline-flex' : 'none';
+    const recSel = document.getElementById('etRecur');
+    if (recSel) recSel.style.display = document.getElementById('etRecOn').checked ? '' : 'none';
   }
   function openTaskModal(id) {
     const t = tasks.find(x => x.id === id);
@@ -2106,16 +2359,19 @@
     document.getElementById('etTitle').value = t.title || '';
     document.getElementById('etDue').value = t.due || '';
     document.getElementById('etDueTime').value = t.dueTime || '';
-    const rem = Number(t.remMin) || 0;
-    document.getElementById('etRemOn').checked = rem > 0;
+    const rem = (t.remMin === undefined || t.remMin === null) ? -1 : Number(t.remMin);
+    document.getElementById('etRemOn').checked = rem >= 0;
     const sel = document.getElementById('etRemMin');
-    if ([10, 30, 60, 120, 1440].indexOf(rem) >= 0) sel.value = String(rem);
+    if ([0, 10, 30, 60, 120, 1440].indexOf(rem) >= 0) sel.value = String(rem);
     else if (rem > 0) {
       sel.value = 'custom';
       if (rem % 1440 === 0) { document.getElementById('etRemVal').value = rem / 1440; document.getElementById('etRemUnit').value = '1440'; }
       else if (rem % 60 === 0) { document.getElementById('etRemVal').value = rem / 60; document.getElementById('etRemUnit').value = '60'; }
       else { document.getElementById('etRemVal').value = rem; document.getElementById('etRemUnit').value = '1'; }
     } else sel.value = '60';
+    document.getElementById('etRecOn').checked = !!t.recur;
+    document.getElementById('etRecur').value = t.recur || 'weekly';
+    document.getElementById('etShowCal').checked = t.showCal !== false;
     toggleEditTaskOpts();
     document.getElementById('taskModalBg').classList.add('open');
   }
@@ -2127,20 +2383,23 @@
     const title = document.getElementById('etTitle').value.trim();
     const due = document.getElementById('etDue').value || '';
     const dueTime = due ? (document.getElementById('etDueTime').value || '') : '';
-    let remMin = 0;
+    let remMin = -1;
     if (document.getElementById('etRemOn').checked) {
       const rv = document.getElementById('etRemMin').value;
       remMin = rv === 'custom' ? Math.max(1, Number(document.getElementById('etRemVal').value || 15)) * Number(document.getElementById('etRemUnit').value || 1) : Number(rv);
     }
+    const recur = document.getElementById('etRecOn').checked ? document.getElementById('etRecur').value : '';
+    const showCal = document.getElementById('etShowCal').checked;
     if (!title) { toast('やることを書いてほしいペン'); return; }
-    if (remMin && !due) { toast('リマインダーには締切の日付が要るペン'); return; }
+    if (remMin >= 0 && !due) { toast('リマインダーには締切の日付が要るペン'); return; }
+    if (recur && !due) { toast('繰り返しには締切の日付が要るペン'); return; }
     const prev = Object.assign({}, t);
     const id = editTaskId;
-    t.title = title; t.owner = editTaskOwner; t.due = due; t.dueTime = dueTime; t.remMin = remMin;
+    t.title = title; t.owner = editTaskOwner; t.due = due; t.dueTime = dueTime; t.remMin = remMin; t.recur = recur; t.showCal = showCal;
     closeTaskModal();
     renderTasks(); syncTaskPills(); if (curTab === 'cal') { renderGrid(); renderDayEvents(); }
     const notify = document.getElementById('etNotify').checked;
-    taskApi({ api: 'task_save', id: id, title: title, owner: editTaskOwner, due: due, dueTime: dueTime, remMin: remMin, notify: notify })
+    taskApi({ api: 'task_save', id: id, title: title, owner: editTaskOwner, due: due, dueTime: dueTime, remMin: remMin, recur: recur, showCal: showCal, notify: notify })
       .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); syncTaskPills(); if (curTab === 'cal') { renderGrid(); renderDayEvents(); } toast('保存したペン'); })
       .catch(() => { Object.assign(t, prev); renderTasks(); syncTaskPills(); toast('保存できなかったペン…'); });
   }
