@@ -337,14 +337,6 @@
   .wx-h.now { background: rgba(255,255,255,.08); }
 
   /* ===== ラベル・行き先・タスク繰り返し/非表示（2026/12/02） ===== */
-  .ev-pill.lbl-work, .span-bar.lbl-work { background: #5c6bc0; }
-  .ev-pill.lbl-trip, .span-bar.lbl-trip { background: #00897b; }
-  .ev-pill.lbl-outing, .span-bar.lbl-outing { background: #2e7d32; }
-  .ev-pill.lbl-food, .span-bar.lbl-food { background: #d84315; }
-  .ev-pill.lbl-event, .span-bar.lbl-event { background: #8e24aa; }
-  .ev-pill.lbl-errand, .span-bar.lbl-errand { background: #607d8b; }
-  .ev-odot { display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 3px; vertical-align: 1px; flex: none; box-shadow: 0 0 0 1px rgba(255,255,255,.55); }
-  .ev-odot.yuki { background: #1e88e5; } .ev-odot.miki { background: #e91e63; } .ev-odot.both { background: #f57c00; }
   .lbl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
   .lbl-chip { border: none; border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 600; background: rgba(255,255,255,.07); color: #9aa6b8; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; transition: background .15s, color .15s; }
   .lbl-chip.active { color: #fff; background: #34405a; }
@@ -1350,14 +1342,11 @@
         const maxSingle = Math.max(1, 3 - maxLanesPerCol[colIdx]);
         singleEvs.slice(0, maxSingle).forEach(e => {
           const p = document.createElement('div');
-          const hasLbl = e.kind === 'event' && !isUserBday(e) && e.label && EVENT_LABELS[e.label];
-          const cls = isUserBday(e) ? ' bday' : (e.kind==='holiday' ? ' holiday' : (e.kind==='season' ? ' season' : (e.kind==='penguin' ? ' penguin' : (e.kind==='task' ? ' task ' + (e.owner || 'both') : (hasLbl ? ' lbl-' + e.label : (' ' + (e.owner || 'both')))))));
+          const lblInfo = (e.kind === 'event' && !isUserBday(e) && e.label && EVENT_LABELS[e.label]) ? EVENT_LABELS[e.label] : null;
+          const cls = isUserBday(e) ? ' bday' : (e.kind==='holiday' ? ' holiday' : (e.kind==='season' ? ' season' : (e.kind==='penguin' ? ' penguin' : (e.kind==='task' ? ' task ' + (e.owner || 'both') : (' ' + (e.owner || 'both'))))));
           p.className = 'ev-pill' + cls + (String(e.id).indexOf('tmp_') === 0 ? ' pending' : '');
-          if (hasLbl) {
-            p.innerHTML = '<span class="ev-odot ' + (e.owner || 'both') + '"></span>' + esc(e.title);
-          } else {
-            p.textContent = (isUserBday(e) && e.title.indexOf('🎂') < 0 ? '🎂' : '') + e.title;
-          }
+          const prefix = isUserBday(e) && e.title.indexOf('🎂') < 0 ? '🎂' : (lblInfo ? lblInfo.icon : '');
+          p.textContent = prefix + e.title;
           cell.appendChild(p);
         });
         if (singleEvs.length > maxSingle) {
@@ -1377,19 +1366,15 @@
         const sd = e.startDate || e.date, ed = e.endDate || e.date;
         const isOtherBar = (ed < mStart || sd > mEnd);
         const bar = document.createElement('div');
-        const hasLbl = e.kind === 'event' && !isUserBday(e) && e.label && EVENT_LABELS[e.label];
-        const cls = isUserBday(e) ? ' bday' : (hasLbl ? (' lbl-' + e.label) : (' ' + (e.owner || 'both')));
+        const lblInfo = (e.kind === 'event' && !isUserBday(e) && e.label && EVENT_LABELS[e.label]) ? EVENT_LABELS[e.label] : null;
+        const cls = isUserBday(e) ? ' bday' : (' ' + (e.owner || 'both'));
         bar.className = 'span-bar' + cls + (sp.contL ? ' cont-l' : '') + (sp.contR ? ' cont-r' : '') + (isOtherBar ? ' other' : '') + (String(e.id).indexOf('tmp_') === 0 ? ' pending' : '');
         bar.style.top = (28 + sp.lane * 17) + 'px';
         bar.style.left = 'calc(' + (sp.c1 * 100 / 7) + '% + ' + (sp.contL ? 0 : 2) + 'px)';
         bar.style.width = 'calc(' + ((sp.c2 - sp.c1 + 1) * 100 / 7) + '% - ' + ((sp.contL ? 0 : 2) + (sp.contR ? 0 : 2)) + 'px)';
-        if (hasLbl) {
-          const dot = document.createElement('span');
-          dot.className = 'ev-odot ' + (e.owner || 'both');
-          bar.appendChild(dot);
-        }
         const lbl = document.createElement('span');
-        lbl.textContent = (isUserBday(e) && e.title.indexOf('🎂') < 0 ? '🎂' : '') + e.title;
+        const prefix = isUserBday(e) && e.title.indexOf('🎂') < 0 ? '🎂' : (lblInfo ? lblInfo.icon : '');
+        lbl.textContent = prefix + e.title;
         bar.appendChild(lbl);
         weekEl.appendChild(bar);
       });
@@ -1416,13 +1401,13 @@
       const div = document.createElement('div');
       div.className = 'ev-item';
       const lblInfo = (e.kind === 'event' && !isUserBday(e) && e.label && EVENT_LABELS[e.label]) ? EVENT_LABELS[e.label] : null;
-      div.style.borderLeftColor = isUserBday(e) ? '#ffb300' : (e.kind === 'holiday' ? '#b93b3b' : (e.kind === 'season' ? '#2e7d5b' : (e.kind === 'penguin' ? '#64748b' : (lblInfo ? lblInfo.color : (e.owner === 'yuki' ? '#1e88e5' : (e.owner === 'miki' ? '#e91e63' : '#f57c00'))))));
+      div.style.borderLeftColor = isUserBday(e) ? '#ffb300' : (e.kind === 'holiday' ? '#b93b3b' : (e.kind === 'season' ? '#2e7d5b' : (e.kind === 'penguin' ? '#64748b' : (e.owner === 'yuki' ? '#1e88e5' : (e.owner === 'miki' ? '#e91e63' : '#f57c00')))));
       const isMulti = e.startDate && e.endDate && e.startDate !== e.endDate;
       const sd = isMulti ? e.startDate.slice(5).replace('-','/') : '';
       const ed = isMulti ? e.endDate.slice(5).replace('-','/') : '';
       const timeStr = isMulti ? (e.allDay ? sd + '〜' + ed + ' 終日' : sd + ' ' + e.startTime + ' 〜 ' + ed + ' ' + e.endTime) : (e.allDay ? '終日' : e.startTime + ' 〜 ' + e.endTime);
       const subText = e.kind==='holiday' ? '日本の祝日' : (e.kind==='season' ? '季節の行事' : (e.kind==='penguin' ? 'ペンギンにまつわる日' : (e.kind==='task' ? '締切' + (e.startTime ? ' ' + e.startTime : '') : timeStr)));
-      const lblHtml = lblInfo ? ('<span class="ev-lbl-tag" style="background:' + lblInfo.color + '"><span class="ev-odot ' + (e.owner || 'both') + '" style="margin-right:1px"></span>' + lblInfo.icon + ' ' + lblInfo.name + '</span>') : '';
+      const lblHtml = lblInfo ? ('<span class="ev-lbl-tag" style="background:' + lblInfo.color + '">' + lblInfo.icon + ' ' + lblInfo.name + '</span>') : '';
       let placeHtml = '';
       if (e.kind === 'event' && e.place) {
         const cachedW = inWxWindow ? getPlaceWxCached(e.place, selectedDate) : null;
