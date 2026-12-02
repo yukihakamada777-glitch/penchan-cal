@@ -354,15 +354,11 @@
   .lbl-chip.active.lbl-food { background: #d84315; }
   .lbl-chip.active.lbl-event { background: #8e24aa; }
   .lbl-chip.active.lbl-errand { background: #607d8b; }
-  .place-input-row { display: flex; align-items: center; gap: 6px; }
-  .place-input-row input { flex: 1; }
-  .place-input-row input.is-empty { color: #8b96a9; }
-  .place-clear { width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(255,255,255,.1); color: #9aa6b8; font-size: 13px; cursor: pointer; display: none; align-items: center; justify-content: center; flex: none; }
-  .place-clear.show { display: flex; }
-  .place-chips { display: flex; gap: 5px; overflow-x: auto; padding: 6px 0 2px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .place-chips::-webkit-scrollbar { display: none; }
-  .place-chip { flex: none; border: none; border-radius: 99px; padding: 4px 9px; font-size: 11px; background: rgba(255,255,255,.06); color: #8b96a9; cursor: pointer; }
-  .place-chip.active { background: #34405a; color: #fff; font-weight: 600; }
+  .place-select { width: 100%; padding: 10px; border-radius: 10px; border: none !important; background: rgba(255,255,255,.07) !important; color: #fff; font-size: 16px; color-scheme: dark; }
+  .place-select.is-empty { color: #8b96a9; }
+  .place-select option { background: #171c28; color: #eef1f6; }
+  .place-custom-wrap { display: none; margin-top: 6px; }
+  .place-custom-wrap.show { display: block; }
   .ev-lbl-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; color: #fff; }
   .ev-place-wx { font-size: 11px; color: #9aa6b8; margin-top: 3px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .ev-place-wx b { color: #dce3ee; font-weight: 600; }
@@ -501,11 +497,10 @@
     </div>
     <div class="field">
       <label>行き先（7日以内なら天気を自動表示）</label>
-      <div class="place-input-row">
-        <input type="text" id="fPlace" class="is-empty" placeholder="行き先（未設定）" maxlength="60" oninput="onPlaceInput()">
-        <button type="button" class="place-clear" id="fPlaceClear" onclick="setPlaceVal('')" aria-label="行き先をクリア">✕</button>
+      <select id="fPlaceSelect" class="place-select is-empty" onchange="onPlaceSelectChange()" aria-label="行き先"></select>
+      <div class="place-custom-wrap" id="fPlaceCustomWrap">
+        <input type="text" id="fPlaceCustom" placeholder="地名を入力（例：草津、軽井沢）" maxlength="60">
       </div>
-      <div class="place-chips" id="fPlaceChips"></div>
     </div>
     <div class="row">
       <div class="field"><label>開始日</label><input type="date" id="fDate" onchange="syncEndDate()"></div>
@@ -711,24 +706,45 @@
     selectedLabel = EVENT_LABELS[l] ? l : '';
     document.querySelectorAll('#fLabelChips .lbl-chip').forEach(b => b.classList.toggle('active', b.dataset.lbl === selectedLabel));
   }
-  function onPlaceInput() {
-    const inp = document.getElementById('fPlace');
-    const v = (inp && inp.value || '').trim();
-    if (inp) inp.classList.toggle('is-empty', !v);
-    const clr = document.getElementById('fPlaceClear');
-    if (clr) clr.classList.toggle('show', !!v);
-    document.querySelectorAll('#fPlaceChips .place-chip').forEach(b => b.classList.toggle('active', b.dataset.p === v));
+  function onPlaceSelectChange() {
+    const sel = document.getElementById('fPlaceSelect');
+    const wrap = document.getElementById('fPlaceCustomWrap');
+    const inp = document.getElementById('fPlaceCustom');
+    if (!sel) return;
+    sel.classList.toggle('is-empty', !sel.value);
+    const isCustom = sel.value === '__custom__';
+    if (wrap) wrap.classList.toggle('show', isCustom);
+    if (isCustom && inp) setTimeout(() => inp.focus(), 40);
   }
   function setPlaceVal(v) {
-    const inp = document.getElementById('fPlace');
-    if (!inp) return;
-    inp.value = (v && inp.value.trim() === v) ? '' : (v || '');
-    onPlaceInput();
+    const sel = document.getElementById('fPlaceSelect');
+    const inp = document.getElementById('fPlaceCustom');
+    if (!sel) return;
+    const val = String(v || '').trim();
+    if (!val) {
+      sel.value = '';
+      if (inp) inp.value = '';
+    } else if (PLACE_PRESETS.some(p => p.name === val)) {
+      sel.value = val;
+      if (inp) inp.value = '';
+    } else {
+      sel.value = '__custom__';
+      if (inp) inp.value = val;
+    }
+    onPlaceSelectChange();
   }
-  (function initPlaceChips() {
-    const box = document.getElementById('fPlaceChips');
-    if (!box) return;
-    box.innerHTML = PLACE_PRESETS.map(p => '<button type="button" class="place-chip" data-p="' + p.name + '" onclick="setPlaceVal(\'' + p.name + '\')">' + p.name + '</button>').join('');
+  function getPlaceVal() {
+    const sel = document.getElementById('fPlaceSelect');
+    if (!sel || !sel.value) return '';
+    if (sel.value === '__custom__') return (document.getElementById('fPlaceCustom').value || '').trim().slice(0, 60);
+    return sel.value;
+  }
+  (function initPlaceSelect() {
+    const sel = document.getElementById('fPlaceSelect');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">行き先（未設定）</option>' +
+      PLACE_PRESETS.map(p => '<option value="' + p.name + '">' + p.name + '</option>').join('') +
+      '<option value="__custom__">その他（地名を入力）</option>';
   })();
   function lookupPlaceGeo(place) {
     const p = String(place || '').trim();
@@ -1473,8 +1489,7 @@
     document.getElementById('fStart').value = st;
     document.getElementById('fEnd').value = et;
     setEventLabel(label || '');
-    const plEl = document.getElementById('fPlace');
-    if (plEl) { plEl.value = place || ''; onPlaceInput(); }
+    setPlaceVal(place || '');
     const rm = (remMin === undefined || remMin === null) ? 60 : Number(remMin);
     document.getElementById('fRemOn').checked = rm >= 0;
     const v = rm >= 0 ? rm : 60;
@@ -1637,7 +1652,7 @@
     const recur = document.getElementById('fRecOn').checked ? document.getElementById('fRecur').value : '';
     const notify = document.getElementById('fNotify').checked;
     const label = selectedLabel || '';
-    const place = (document.getElementById('fPlace').value || '').trim().slice(0, 60);
+    const place = getPlaceVal();
     const placeGeo = place ? lookupPlaceGeo(place) : '';
     const backup = snapshot();
 
