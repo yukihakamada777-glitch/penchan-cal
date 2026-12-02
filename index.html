@@ -496,10 +496,10 @@
       </div>
     </div>
     <div class="field">
-      <label>行き先（7日以内なら天気を自動表示）</label>
+      <label>行き先</label>
       <select id="fPlaceSelect" class="place-select is-empty" onchange="onPlaceSelectChange()" aria-label="行き先"></select>
       <div class="place-custom-wrap" id="fPlaceCustomWrap">
-        <input type="text" id="fPlaceCustom" placeholder="地名を入力（例：草津、軽井沢）" maxlength="60">
+        <input type="text" id="fPlaceCustom" placeholder="地名を入力" maxlength="60">
       </div>
     </div>
     <div class="row">
@@ -742,9 +742,9 @@
   (function initPlaceSelect() {
     const sel = document.getElementById('fPlaceSelect');
     if (!sel) return;
-    sel.innerHTML = '<option value="">行き先（未設定）</option>' +
+    sel.innerHTML = '<option value="">未設定</option>' +
       PLACE_PRESETS.map(p => '<option value="' + p.name + '">' + p.name + '</option>').join('') +
-      '<option value="__custom__">その他（地名を入力）</option>';
+      '<option value="__custom__">その他</option>';
   })();
   function lookupPlaceGeo(place) {
     const p = String(place || '').trim();
