@@ -423,8 +423,9 @@
           </span>
         </div>
         <div class="mini-opt">
-          <label><input type="checkbox" id="tRecOn" onchange="toggleTaskOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>繰り返し</label>
-          <select id="tRecur" style="display:none">
+          <label><input type="checkbox" id="tRecOn" onchange="toggleTaskOpts(true)"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>繰り返し</label>
+          <select id="tRecur" onchange="toggleTaskOpts(true)" style="display:none">
+            <option value="habit">習慣</option>
             <option value="daily">毎日</option>
             <option value="weekly" selected>毎週</option>
             <option value="monthly">毎月</option>
@@ -578,8 +579,9 @@
           </span>
         </div>
         <div class="mini-opt">
-          <label><input type="checkbox" id="etRecOn" onchange="toggleEditTaskOpts()"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>繰り返し</label>
-          <select id="etRecur" style="display:none">
+          <label><input type="checkbox" id="etRecOn" onchange="toggleEditTaskOpts(true)"><svg class="opt-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>繰り返し</label>
+          <select id="etRecur" onchange="toggleEditTaskOpts(true)" style="display:none">
+            <option value="habit">習慣</option>
             <option value="daily">毎日</option>
             <option value="weekly">毎週</option>
             <option value="monthly">毎月</option>
@@ -693,7 +695,7 @@
     { name: '福岡',   lat: 33.5902, lon: 130.4017 },
     { name: '沖縄',   lat: 26.2124, lon: 127.6809 }
   ];
-  const TASK_RECUR_LABEL = { daily: '毎日', weekly: '毎週', monthly: '毎月' };
+  const TASK_RECUR_LABEL = { habit: '習慣', daily: '毎日', weekly: '毎週', monthly: '毎月' };
   function setEventLabel(l) {
     selectedLabel = EVENT_LABELS[l] ? l : '';
     document.querySelectorAll('#fLabelChips .lbl-chip').forEach(b => b.classList.toggle('active', b.dataset.lbl === selectedLabel));
@@ -1694,12 +1696,21 @@
   function taskDueMs(t) { if (!t.due) return 0; const p = t.due.split('-').map(Number); if (t.dueTime) { const q = t.dueTime.split(':').map(Number); return new Date(p[0], p[1]-1, p[2], q[0], q[1]).getTime(); } return new Date(p[0], p[1]-1, p[2] + 1).getTime(); }
   function taskOverdue(t) { return !!t.due && !t.done && Date.now() >= taskDueMs(t); }
   function remText(m) { return m === 0 ? '締切ちょうど' : ((m >= 1440 && m % 1440 === 0) ? (m / 1440) + '日前' : ((m >= 60 && m % 60 === 0) ? (m / 60) + '時間前' : m + '分前')); }
-  function toggleTaskOpts() {
+  function toggleTaskOpts(fromRec) {
+    const recOn = document.getElementById('tRecOn').checked;
+    const recSel = document.getElementById('tRecur');
+    if (recSel) recSel.style.display = recOn ? '' : 'none';
+    const isHabit = recOn && recSel && recSel.value === 'habit';
+    const dueEl = document.getElementById('tDue');
+    if (dueEl) { dueEl.disabled = isHabit; dueEl.style.opacity = isHabit ? '.35' : ''; }
+    if (fromRec && isHabit) {
+      document.getElementById('tRemOn').checked = true;
+      document.getElementById('tRemMin').value = '0';
+      document.getElementById('tShowCal').checked = false;
+    }
     const on = document.getElementById('tRemOn').checked, sel = document.getElementById('tRemMin');
     sel.style.display = on ? '' : 'none';
     document.getElementById('tRemCustom').style.display = (on && sel.value === 'custom') ? 'inline-flex' : 'none';
-    const recSel = document.getElementById('tRecur');
-    if (recSel) recSel.style.display = document.getElementById('tRecOn').checked ? '' : 'none';
   }
   function dueText(d) {
     if (!d) return '';
@@ -1806,17 +1817,20 @@
   function taskHtml(t) {
     const o = OWNER_LABEL[t.owner] ? t.owner : 'both';
     const today = todayStr();
+    const isHabit = t.recur === 'habit';
     let due = '';
-    if (t.due) {
+    if (isHabit) {
+      due = '<span class="due">毎日' + (t.dueTime ? ' ' + t.dueTime : '') + '</span>';
+    } else if (t.due) {
       const tm = t.dueTime ? ' ' + t.dueTime : '';
       const over = taskOverdue(t);
       const cls = t.done ? '' : (over ? ' over' : (t.due === today ? ' today' : ''));
       const label = t.done ? dueText(t.due) + tm : (over ? '期限切れ ' + dueText(t.due) + tm : (t.due === today ? '今日' + tm + 'まで' : dueText(t.due) + tm + 'まで'));
       due = '<span class="due' + cls + '">' + label + '</span>';
     }
-    if (!t.done && t.remMin >= 0 && t.due) due += '<span class="rem-tag" title="リマインド ' + remText(t.remMin) + '" aria-label="リマインド ' + remText(t.remMin) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;vertical-align:-2px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>';
+    if (!t.done && t.remMin >= 0 && (t.due || isHabit)) due += '<span class="rem-tag" title="リマインド ' + remText(t.remMin) + '" aria-label="リマインド ' + remText(t.remMin) + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:13px;height:13px;vertical-align:-2px"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>';
     if (t.recur && TASK_RECUR_LABEL[t.recur]) due += '<span class="rec-tag">🔁 ' + TASK_RECUR_LABEL[t.recur] + '</span>';
-    if (t.showCal === false) due += '<span class="hide-tag">カレンダー非表示</span>';
+    if (!isHabit && t.showCal === false) due += '<span class="hide-tag">カレンダー非表示</span>';
     return '<div class="task-item ' + o + (t.done ? ' done' : '') + '">' +
       '<button class="task-check" onclick="toggleTask(\'' + t.id + '\')" aria-label="完了">' + ICON_CHECK + '</button>' +
       '<div class="task-body" onclick="openTaskModal(\'' + t.id + '\')"><div class="task-title">' + esc(t.title) + '</div>' +
@@ -1827,9 +1841,18 @@
     const el = document.getElementById('taskList');
     // ゆうき・みきのページには、その人のタスクと「ふたり」のタスクを出す（ふたりのページは、ふたりのタスクだけ）
     const mine = tasks.filter(t => { const o = OWNER_LABEL[t.owner] ? t.owner : 'both'; return o === taskOwner || (taskOwner !== 'both' && o === 'both'); });
-    const open = sortOpen(mine.filter(t => !t.done));
-    const done = mine.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
-    let html = '<div class="task-section">' + OWNER_LABEL[taskOwner] + 'のやること<span class="sec-count">' + open.length + '件</span></div>';
+    const habits = mine.filter(t => t.recur === 'habit').sort((a, b) => (a.done === b.done ? (a.dueTime || '99:99').localeCompare(b.dueTime || '99:99') : (a.done ? 1 : -1)));
+    const normals = mine.filter(t => t.recur !== 'habit');
+    const open = sortOpen(normals.filter(t => !t.done));
+    const done = normals.filter(t => t.done).sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+    let html = '';
+    if (habits.length) {
+      const openH = habits.filter(h => !h.done).length;
+      html += '<div class="task-section">🔁 今日の習慣<span class="sec-count">' + (openH ? ('残り' + openH + '件') : '完了') + '</span></div>';
+      html += habits.map(taskHtml).join('');
+      html += '<div style="height:12px"></div>';
+    }
+    html += '<div class="task-section">' + OWNER_LABEL[taskOwner] + 'のやること<span class="sec-count">' + open.length + '件</span></div>';
     html += open.length ? open.map(taskHtml).join('') : '<div class="empty">やることは全部終わったペン。</div>';
     if (done.length) {
       html += '<button class="task-done-toggle' + (showDone ? ' open' : '') + '" onclick="showDone=!showDone;renderTasks()">完了済み ' + done.length + '件 ' + ICON_CHEV + '</button>';
@@ -1841,32 +1864,33 @@
     const inp = document.getElementById('tTitle');
     const dueEl = document.getElementById('tDue');
     const title = inp.value.trim();
-    const due = dueEl.value || '';
+    const recur = document.getElementById('tRecOn').checked ? document.getElementById('tRecur').value : '';
+    const isHabit = recur === 'habit';
+    const due = isHabit ? '' : (dueEl.value || '');
     const timeEl = document.getElementById('tDueTime');
-    const dueTime = due ? (timeEl.value || '') : '';
+    const dueTime = (due || isHabit) ? (timeEl.value || '') : '';
     let remMin = -1;
     if (document.getElementById('tRemOn').checked) {
       const rv = document.getElementById('tRemMin').value;
       remMin = rv === 'custom' ? Math.max(1, Number(document.getElementById('tRemVal').value || 15)) * Number(document.getElementById('tRemUnit').value || 1) : Number(rv);
     }
-    const recur = document.getElementById('tRecOn').checked ? document.getElementById('tRecur').value : '';
     const showCal = document.getElementById('tShowCal').checked;
     const notify = document.getElementById('tNotify').checked;
     if (!title) { toast('やることを書いてほしいペン'); return; }
-    if (remMin >= 0 && !due) { toast('リマインダーには締切の日付が要るペン'); return; }
-    if (recur && !due) { toast('繰り返しには締切の日付が要るペン'); return; }
+    if (remMin >= 0 && !due && !isHabit) { toast('リマインダーには締切の日付が要るペン'); return; }
+    if (recur && !isHabit && !due) { toast('繰り返しには締切の日付が要るペン'); return; }
     inp.value = ''; dueEl.value = ''; timeEl.value = '';
     const tmp = { id: 'tmp' + Date.now(), title: title, owner: taskOwner, done: false, createdAt: Date.now(), doneAt: 0, due: due, dueTime: dueTime, remMin: remMin, recur: recur, showCal: showCal };
     tasks.unshift(tmp); renderTasks();
     taskApi({ api: 'task_save', title: title, owner: taskOwner, due: due, dueTime: dueTime, remMin: remMin, recur: recur, showCal: showCal, notify: notify })
-      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); syncTaskPills(); toast('タスクを追加したペン'); })
+      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); syncTaskPills(); toast(isHabit ? '習慣を追加したペン' : 'タスクを追加したペン'); })
       .catch(() => { tasks = tasks.filter(t => t.id !== tmp.id); renderTasks(); inp.value = title; dueEl.value = due; timeEl.value = dueTime; toast('追加できなかったペン…'); });
   }
   function toggleTask(id) {
     const t = tasks.find(x => x.id === id); if (!t || id.indexOf('tmp') === 0) return;
     const next = !t.done; t.done = next; t.doneAt = next ? Date.now() : 0; renderTasks();
     taskApi({ api: 'task_save', id: id, done: next })
-      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); syncTaskPills(); if (next) toast(d.nextDue ? ('おつかれさまペン！次回 ' + dueText(d.nextDue) + ' を作ったペン') : 'おつかれさまペン'); })
+      .then(d => { if (d.error) throw new Error(d.error); setTasks(d.tasks); syncTaskPills(); if (next) toast(t.recur === 'habit' ? 'おつかれさまペン！今日の習慣完了ペン' : (d.nextDue ? ('おつかれさまペン！次回 ' + dueText(d.nextDue) + ' を作ったペン') : 'おつかれさまペン')); })
       .catch(() => { t.done = !next; renderTasks(); toast('保存できなかったペン…'); });
   }
   function delTask(id) {
@@ -2343,13 +2367,22 @@
     editTaskOwner = o;
     ['both', 'yuki', 'miki'].forEach(k => document.getElementById('tob-' + k).classList.toggle('active', k === o));
   }
-  function toggleEditTaskOpts() {
+  function toggleEditTaskOpts(fromRec) {
+    const recOn = document.getElementById('etRecOn').checked;
+    const recSel = document.getElementById('etRecur');
+    if (recSel) recSel.style.display = recOn ? '' : 'none';
+    const isHabit = recOn && recSel && recSel.value === 'habit';
+    const dueEl = document.getElementById('etDue');
+    if (dueEl) { dueEl.disabled = isHabit; dueEl.style.opacity = isHabit ? '.35' : ''; }
+    if (fromRec && isHabit) {
+      document.getElementById('etRemOn').checked = true;
+      document.getElementById('etRemMin').value = '0';
+      document.getElementById('etShowCal').checked = false;
+    }
     const on = document.getElementById('etRemOn').checked;
     const sel = document.getElementById('etRemMin');
     sel.style.display = on ? '' : 'none';
     document.getElementById('etRemCustom').style.display = (on && sel.value === 'custom') ? 'inline-flex' : 'none';
-    const recSel = document.getElementById('etRecur');
-    if (recSel) recSel.style.display = document.getElementById('etRecOn').checked ? '' : 'none';
   }
   function openTaskModal(id) {
     const t = tasks.find(x => x.id === id);
@@ -2372,7 +2405,7 @@
     document.getElementById('etRecOn').checked = !!t.recur;
     document.getElementById('etRecur').value = t.recur || 'weekly';
     document.getElementById('etShowCal').checked = t.showCal !== false;
-    toggleEditTaskOpts();
+    toggleEditTaskOpts(false);
     document.getElementById('taskModalBg').classList.add('open');
   }
   function closeTaskModal(fromPop) { document.getElementById('taskModalBg').classList.remove('open'); editTaskId = null; popModalHist('taskModalBg', fromPop); }
@@ -2381,18 +2414,19 @@
     const t = tasks.find(x => x.id === editTaskId);
     if (!t) { closeTaskModal(); return; }
     const title = document.getElementById('etTitle').value.trim();
-    const due = document.getElementById('etDue').value || '';
-    const dueTime = due ? (document.getElementById('etDueTime').value || '') : '';
+    const recur = document.getElementById('etRecOn').checked ? document.getElementById('etRecur').value : '';
+    const isHabit = recur === 'habit';
+    const due = isHabit ? '' : (document.getElementById('etDue').value || '');
+    const dueTime = (due || isHabit) ? (document.getElementById('etDueTime').value || '') : '';
     let remMin = -1;
     if (document.getElementById('etRemOn').checked) {
       const rv = document.getElementById('etRemMin').value;
       remMin = rv === 'custom' ? Math.max(1, Number(document.getElementById('etRemVal').value || 15)) * Number(document.getElementById('etRemUnit').value || 1) : Number(rv);
     }
-    const recur = document.getElementById('etRecOn').checked ? document.getElementById('etRecur').value : '';
     const showCal = document.getElementById('etShowCal').checked;
     if (!title) { toast('やることを書いてほしいペン'); return; }
-    if (remMin >= 0 && !due) { toast('リマインダーには締切の日付が要るペン'); return; }
-    if (recur && !due) { toast('繰り返しには締切の日付が要るペン'); return; }
+    if (remMin >= 0 && !due && !isHabit) { toast('リマインダーには締切の日付が要るペン'); return; }
+    if (recur && !isHabit && !due) { toast('繰り返しには締切の日付が要るペン'); return; }
     const prev = Object.assign({}, t);
     const id = editTaskId;
     t.title = title; t.owner = editTaskOwner; t.due = due; t.dueTime = dueTime; t.remMin = remMin; t.recur = recur; t.showCal = showCal;
