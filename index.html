@@ -2154,7 +2154,7 @@
   // 1. 東京の天気（今日から1週間分、選んだ日の予定一覧の上に1行表示）
   // ============================================================
   var weatherCache = null; // { at, days: { 'YYYY-MM-DD': { text, icon, max, min, pop } } }
-  var WEATHER_KEY = 'penchan_weather_v3';
+  var WEATHER_KEY = 'penchan_weather_v4';
   function jmaCodeText(code) {
     const s = String(code || '');
     if (s === '100') return '晴れ';
@@ -2175,11 +2175,20 @@
     return 'くもり';
   }
   function wIcon(t, c) {
-    if (/雪|みぞれ/.test(t) || (c >= 71 && c <= 77) || c === 85 || c === 86) return '⛄';
-    if (/雷/.test(t) || c >= 95) return '⛈️';
-    if (/雨/.test(t) || (c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return '☔';
-    if (/晴/.test(t) && /くもり|曇/.test(t)) return '⛅';
-    if (/晴/.test(t) || c === 0) return '☀️';
+    const s = String(t || '').trim();
+    if (s) {
+      if (/雪|みぞれ/.test(s)) return '⛄';
+      if (/雷/.test(s)) return '⛈️';
+      if (/雨/.test(s)) return '☔';
+      if (/晴/.test(s) && /くもり|曇/.test(s)) return '⛅';
+      if (/晴/.test(s)) return '☀️';
+      return '☁️';
+    }
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return '⛄';
+    if (c >= 95) return '⛈️';
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return '☔';
+    if (c === 1 || c === 2) return '⛅';
+    if (c === 0) return '☀️';
     return '☁️';
   }
   function wmoText(c) {
