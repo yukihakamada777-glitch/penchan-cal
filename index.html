@@ -395,8 +395,8 @@
   .rm-board.rv .rm-cell { background: #215663; }
   .rm-board.rv .rm-cell.last { box-shadow: inset 0 0 0 2px rgba(255,214,102,.7); }
   .rm-disc { width: 82%; height: 82%; border-radius: 50%; transition: background .2s; }
-  /* 石：あなた＝赤、ペンちゃん＝青（全ゲーム共通） */
-  .rm-disc.p { background: radial-gradient(circle at 34% 30%, #ff8a92 0%, #ef3b48 48%, #b3141f 100%); box-shadow: inset 0 -2px 0 rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.5); }
+  /* 石：あなた＝白（灰色の輪郭＋影で盤から浮かせる）、ペンちゃん＝青（全ゲーム共通） */
+  .rm-disc.p { background: radial-gradient(circle at 34% 30%, #ffffff 0%, #f4f6fa 45%, #c9d0dc 100%); box-shadow: inset 0 0 0 1.5px #8a94a8, inset 0 -3px 0 rgba(0,0,0,.14), 0 2px 3px rgba(0,0,0,.6); }
   .rm-disc.pen { background: radial-gradient(circle at 34% 30%, #8db4ff 0%, #2f6dff 48%, #163fae 100%); box-shadow: inset 0 -2px 0 rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.5); }
   /* 置く・落ちる・返る（打った直後の描画だけ fx-* が付く。テスト環境と「視差効果を減らす」では付けない） */
   .rm-disc.fx-pop { animation: rmDiscPop .28s cubic-bezier(.3,1.6,.5,1) both; }
@@ -412,32 +412,37 @@
   }
   .rm-disc.fx-flip.p { animation: rmFlipToP .26s ease-in-out both; }
   .rm-disc.fx-flip.pen { animation: rmFlipToPen .26s ease-in-out both; }
-  @keyframes rmFlipToP { 0% { background: radial-gradient(circle at 34% 30%, #8db4ff 0%, #2f6dff 48%, #163fae 100%); transform: scale(1); } 49% { background: radial-gradient(circle at 34% 30%, #8db4ff 0%, #2f6dff 48%, #163fae 100%); } 50% { transform: scaleX(.04) scaleY(1.12); } 51% { background: radial-gradient(circle at 34% 30%, #ff8a92 0%, #ef3b48 48%, #b3141f 100%); } 100% { background: radial-gradient(circle at 34% 30%, #ff8a92 0%, #ef3b48 48%, #b3141f 100%); transform: scale(1); } }
-  @keyframes rmFlipToPen { 0% { background: radial-gradient(circle at 34% 30%, #ff8a92 0%, #ef3b48 48%, #b3141f 100%); transform: scale(1); } 49% { background: radial-gradient(circle at 34% 30%, #ff8a92 0%, #ef3b48 48%, #b3141f 100%); } 50% { transform: scaleX(.04) scaleY(1.12); } 51% { background: radial-gradient(circle at 34% 30%, #8db4ff 0%, #2f6dff 48%, #163fae 100%); } 100% { background: radial-gradient(circle at 34% 30%, #8db4ff 0%, #2f6dff 48%, #163fae 100%); transform: scale(1); } }
+  @keyframes rmFlipToP { 0% { background: radial-gradient(circle at 34% 30%, #8db4ff 0%, #2f6dff 48%, #163fae 100%); transform: scale(1); } 49% { background: radial-gradient(circle at 34% 30%, #8db4ff 0%, #2f6dff 48%, #163fae 100%); } 50% { transform: scaleX(.04) scaleY(1.12); } 51% { background: radial-gradient(circle at 34% 30%, #ffffff 0%, #f4f6fa 45%, #c9d0dc 100%); } 100% { background: radial-gradient(circle at 34% 30%, #ffffff 0%, #f4f6fa 45%, #c9d0dc 100%); transform: scale(1); } }
+  @keyframes rmFlipToPen { 0% { background: radial-gradient(circle at 34% 30%, #ffffff 0%, #f4f6fa 45%, #c9d0dc 100%); transform: scale(1); } 49% { background: radial-gradient(circle at 34% 30%, #ffffff 0%, #f4f6fa 45%, #c9d0dc 100%); } 50% { transform: scaleX(.04) scaleY(1.12); } 51% { background: radial-gradient(circle at 34% 30%, #8db4ff 0%, #2f6dff 48%, #163fae 100%); } 100% { background: radial-gradient(circle at 34% 30%, #8db4ff 0%, #2f6dff 48%, #163fae 100%); transform: scale(1); } }
   @media (prefers-reduced-motion: reduce) { .rm-disc.fx-pop, .rm-disc.fx-drop, .rm-disc.fx-flip { animation: none !important; } }
   .rm-hint { width: 22%; height: 22%; border-radius: 50%; background: rgba(255,255,255,.28); }
   .rm-board.gm { background: #222c40; gap: 0; }
   .rm-board.gm .rm-cell { border-radius: 0; background: linear-gradient(to right, transparent calc(50% - .5px), #4f5c78 calc(50% - .5px), #4f5c78 calc(50% + .5px), transparent calc(50% + .5px)), linear-gradient(to bottom, transparent calc(50% - .5px), #4f5c78 calc(50% - .5px), #4f5c78 calc(50% + .5px), transparent calc(50% + .5px)); }
   .rm-board.gm .rm-disc { width: 80%; height: 80%; position: relative; z-index: 1; box-shadow: 0 0 0 1.5px rgba(255,255,255,.55), 0 1px 2px rgba(0,0,0,.5); }
+  .rm-board.gm .rm-disc.p { box-shadow: inset 0 0 0 1.5px #8a94a8, 0 0 0 1.5px #0b1020, 0 2px 3px rgba(0,0,0,.6); }
   .rm-board.gm .rm-cell.last .rm-disc::after { content: ''; position: absolute; left: 50%; top: 50%; width: 24%; height: 24%; margin: -12% 0 0 -12%; border-radius: 50%; background: #ffffff; }
+  /* 白石の上では白い点が見えないので、最後の印は赤橙の点（青石の上は白のまま） */
+  .rm-board.gm .rm-cell.last .rm-disc.p::after { background: #e0442e; box-shadow: 0 0 0 1px #ffffff; }
   .rm-board.c4 { background: #3d465c; gap: 4px; padding: 6px; aspect-ratio: 7 / 6; max-width: 400px; }
   .rm-board.c4 .rm-cell { background: #0f1729; border-radius: 50%; box-shadow: inset 0 2px 3px rgba(0,0,0,.6); }
   .rm-board.c4 .rm-disc { width: 88%; height: 88%; }
-  .rm-board.c4 .rm-cell.last .rm-disc { box-shadow: 0 0 0 2px rgba(255,255,255,.75); }
-  .rm-board.c4 .rm-hint { background: rgba(229,72,77,.35); width: 40%; height: 40%; }
-  .rm-board.c4 .rm-cell.win .rm-disc { box-shadow: 0 0 0 3px #fff, 0 0 10px 2px rgba(255,214,102,.9); }
+  /* 最後の石・勝ち筋は金の輪（白石とぶつからない）、ヒントは白系 */
+  .rm-board.c4 .rm-cell.last .rm-disc { box-shadow: 0 0 0 2px rgba(255,214,102,.95); }
+  .rm-board.c4 .rm-cell.last .rm-disc.p { box-shadow: inset 0 0 0 1.5px #8a94a8, 0 0 0 2px rgba(255,214,102,.95), 0 2px 3px rgba(0,0,0,.6); }
+  .rm-board.c4 .rm-hint { background: rgba(255,255,255,.3); box-shadow: 0 0 0 1px rgba(255,255,255,.45); width: 40%; height: 40%; }
+  .rm-board.c4 .rm-cell.win .rm-disc, .rm-board.c4 .rm-cell.win .rm-disc.p { box-shadow: 0 0 0 3px #ffd666, 0 0 10px 2px rgba(255,214,102,.9); }
   .rm-board.sg { background: #0e1422; gap: 6px; padding: 8px; aspect-ratio: 3 / 4; max-width: 330px; }
   .rm-board.sg .rm-cell { background: #1c2740; border-radius: 9px; }
   .rm-board.sg .rm-cell:nth-child(-n+3) { background: #3a1f2e; }
   .rm-board.sg .rm-cell:nth-child(n+10) { background: #16352b; }
   .rm-board.sg .rm-cell.last { box-shadow: inset 0 0 0 3px rgba(255,170,40,.9); }
-  .rm-board.sg .rm-cell.sel { box-shadow: 0 0 0 3px #ffffff; background: #34507e; }
+  .rm-board.sg .rm-cell.sel { box-shadow: 0 0 0 3px #ffd666; background: #34507e; }
   .rm-board.sg .rm-cell.to .rm-hint { width: 30%; height: 30%; background: rgba(255,255,255,.7); }
   .rm-board.sg .rm-cell.to.cap { box-shadow: inset 0 0 0 4px #ff5252; }
   .rm-board.sg .rm-cell.to.cap .rm-hint { background: rgba(255,82,82,.9); }
-  /* 駒：イラスト＋駒名。枠と太い帯＝陣営（あなた＝赤・帯が下／ペンちゃん＝青・帯が上・絵は逆さで青み） */
+  /* 駒：イラスト＋駒名。枠と太い帯＝陣営（あなた＝白・帯が下（白枠の外と帯の上に灰色の線）／ペンちゃん＝青・帯が上・絵は逆さで青み） */
   .sg-pc { position: relative; width: 90%; height: 90%; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; color: #141a28; box-sizing: border-box; padding: 3px 0; }
-  .sg-pc.me { background: linear-gradient(180deg, #fffaf6, #ffe1dc); box-shadow: 0 0 0 2px #0e1422, 0 0 0 5px #ff3b4a, inset 0 -7px 0 #ff3b4a; padding-bottom: 9px; }
+  .sg-pc.me { background: linear-gradient(180deg, #f6f8fb, #dfe4ec); box-shadow: 0 0 0 2px #0e1422, 0 0 0 5px #ffffff, 0 0 0 6px #8a94a8, inset 0 -7px 0 #ffffff, inset 0 -9px 0 #9aa4b6; padding-bottom: 9px; }
   .sg-pc.pen { background: linear-gradient(0deg, #f1f6ff, #cfe0ff); box-shadow: 0 0 0 2px #0e1422, 0 0 0 5px #2f6dff, inset 0 7px 0 #2f6dff; padding-top: 9px; }
   .sg-im { display: block; flex: none; width: 94%; height: 66%; background: center / contain no-repeat; }
   .sg-pc.pen .sg-im, .hp.pen .sg-im { transform: rotate(180deg); filter: sepia(.85) hue-rotate(178deg) saturate(2.6) brightness(.93); }
@@ -453,10 +458,10 @@
   .sg-on .sg-hand { display: flex; }
   .sg-hand .lb { flex: none; width: 60px; }
   .hp { position: relative; flex: none; width: 58px; height: 66px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; color: #141a28; cursor: pointer; -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
-  .hp.me { background: linear-gradient(180deg, #fffaf6, #ffe1dc); box-shadow: 0 0 0 2px #0e1422, 0 0 0 4px #ff3b4a, inset 0 -5px 0 #ff3b4a; padding-bottom: 5px; }
+  .hp.me { background: linear-gradient(180deg, #f6f8fb, #dfe4ec); box-shadow: 0 0 0 2px #0e1422, 0 0 0 4px #ffffff, 0 0 0 5px #8a94a8, inset 0 -5px 0 #ffffff, inset 0 -7px 0 #9aa4b6; padding-bottom: 5px; }
   .hp.pen { background: linear-gradient(0deg, #f1f6ff, #cfe0ff); box-shadow: 0 0 0 2px #0e1422, 0 0 0 4px #2f6dff, inset 0 5px 0 #2f6dff; padding-top: 5px; cursor: default; }
   .hp.pen .sg-nm { color: #0f2f7a; }
-  .hp.sel { box-shadow: 0 0 0 2px #0e1422, 0 0 0 4px #ffffff, inset 0 -5px 0 #ff3b4a; transform: translateY(-3px); }
+  .hp.sel { box-shadow: 0 0 0 2px #0e1422, 0 0 0 4px #ffd666, inset 0 -5px 0 #ffffff, inset 0 -7px 0 #9aa4b6; transform: translateY(-3px); }
   .hp .sg-im { height: 66%; }
   .hp .sg-nm { font-size: 11px; margin-top: 2px; max-width: 96%; }
   .hp i { position: absolute; right: -7px; top: -7px; font-style: normal; font-size: 12px; font-weight: 800; background: #f5f7fb; color: #141a28; border-radius: 99px; padding: 1px 6px; box-shadow: 0 0 0 2px #0e1422; }
@@ -589,7 +594,7 @@
   <div class="sg-hand" id="rmHandPen"></div>
   <div class="rm-board" id="rmBoard"></div>
   <div class="sg-hand" id="rmHandMe"></div>
-  <div class="sg-help" id="rmHelp">枠が赤で帯が下の駒があなた（下から上へ進む）、枠が青で帯が上の青っぽい駒がペンちゃん。駒は王冠のコウテイ、ジェンツー、アデリー、ヒナ、キング（ヒナが奥まで行くと成る）。ふちの点の向きに1マス動けるペン。駒をタップ → 白い点のマスをタップ。取った駒は持ち駒になって、空いているマスに打てるペン。コウテイを取るか、コウテイが奥まで行って取られなければ勝ち。</div>
+  <div class="sg-help" id="rmHelp">枠も帯も白で帯が下の駒があなた（下から上へ進む）、枠が青で帯が上の青っぽい駒がペンちゃん。駒は王冠のコウテイ、ジェンツー、アデリー、ヒナ、キング（ヒナが奥まで行くと成る）。ふちの点の向きに1マス動けるペン。駒をタップ → 白い点のマスをタップ。取った駒は持ち駒になって、空いているマスに打てるペン。コウテイを取るか、コウテイが奥まで行って取られなければ勝ち。</div>
   <div class="rm-actions"><button type="button" class="rm-retry" onclick="roomRetry()">もう一回</button></div>
   <div class="wx-sec">対戦成績</div>
   <div class="rm-stats" id="rmStats"></div>
@@ -784,7 +789,7 @@
       return sorted[0].m;
     }
 
-    // ---------- リバーシ 8x8（あなた=赤が先手、ペンちゃん=青） ----------
+    // ---------- リバーシ 8x8（あなた=白が先手、ペンちゃん=青） ----------
     var RV_DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
     var RV_W = [
       100, -20, 10, 5, 5, 10, -20, 100,
@@ -971,7 +976,7 @@
       return choose(best, opts, 'rv');
     }
 
-    // ---------- 五目並べ 9x9（あなた=赤が先手、ペンちゃん=青。5つ以上並べたら勝ち） ----------
+    // ---------- 五目並べ 9x9（あなた=白が先手、ペンちゃん=青。5つ以上並べたら勝ち） ----------
     var GN = 9, GM_DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
     var GM_WIN5 = [];   // 5マスの並び（横・縦・斜め）すべて
     (function () {
@@ -1773,7 +1778,7 @@
       var w = $('rmWindow'); if (w) w.textContent = slot === 'morning' ? '🌅' : (slot === 'noon' ? '☀️' : (slot === 'evening' ? '🌆' : '🌙'));
     }
     // ペンギン将棋の駒1つ。イラスト（sg-im i1〜i5、CSS に data URI で埋め込み）＋駒名、枠と太い帯＝陣営
-    // （me＝赤・帯が下／pen＝青・帯が上・絵は逆さで青み）。動ける向きの点は駒のふち（名前とぶつからない位置）
+    // （me＝白・帯が下／pen＝青・帯が上・絵は逆さで青み）。動ける向きの点は駒のふち（名前とぶつからない位置）
     function sgIconHtml(t) { return '<span class="sg-im i' + t + '"></span>'; }
     function sgPieceHtml(v) {
       var own = v >> 3, t = v & 7, pc = R.SG.PIECES[t], st = R.SG.STEPS[t], dots = '';
@@ -1828,8 +1833,8 @@
       $('rmHandPen').innerHTML = g === 'sg' ? sgHandHtml(b, 2, myTurn) : '';
       $('rmHandMe').innerHTML = g === 'sg' ? sgHandHtml(b, 1, myTurn) : '';
       var left = S.over ? '<b>おしまい</b>' : (S.turn === 1 ? '<b>あなたの番</b>' : 'ペンちゃんの番');
-      var right = '🔴 あなた / 🔵 ペンちゃん';                 // 全ゲーム共通：あなた＝赤、ペンちゃん＝青
-      if (g === 'rv') { var c = R.rvCount(b); right = '🔴 あなた ' + c.p + ' ・ 🔵 ペンちゃん ' + c.pen; }
+      var right = '⚪ あなた / 🔵 ペンちゃん';                 // 全ゲーム共通：あなた＝白、ペンちゃん＝青
+      if (g === 'rv') { var c = R.rvCount(b); right = '⚪ あなた ' + c.p + ' ・ 🔵 ペンちゃん ' + c.pen; }
       $('rmStatus').innerHTML = '<span>' + left + '</span><span>' + right + '</span>';
       var sh = '<span></span><span class="hd">勝ち</span><span class="hd">負け</span><span class="hd">引分</span>';
       Object.keys(R.GAMES).forEach(function (k) {
