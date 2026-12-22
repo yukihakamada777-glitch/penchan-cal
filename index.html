@@ -366,6 +366,97 @@
   .task-bell svg { width: 15px; height: 15px; }
   .seg-cnt { display: inline-block; min-width: 16px; height: 16px; line-height: 16px; padding: 0 4px; margin-left: 4px; border-radius: 99px; background: rgba(255,255,255,.16); color: #eef1f6; font-size: 10px; font-weight: 700; vertical-align: 1px; }
   .seg button.active .seg-cnt { background: rgba(255,255,255,.28); color: #fff; }
+
+  /* ===== ペンちゃんのお部屋タブ（2026/12/22） ===== */
+  @media (max-width: 400px) { .tabs > .tab { font-size: 13px; gap: 3px; letter-spacing: 0; } .tabs > .tab svg { width: 14px; height: 14px; } }
+  @media (max-width: 350px) { .tabs > .tab svg { display: none; } }
+  body.room-mode .dow, body.room-mode #grid, body.room-mode .panel, body.room-mode #taskView, body.room-mode #wxView { display: none !important; }
+  body.room-mode .nav { visibility: hidden; pointer-events: none; }
+  #roomView { display: none; padding: 4px 12px 40px; }
+  body.room-mode #roomView { display: block; }
+  .rm-scene { position: relative; height: 150px; border-radius: 16px; overflow: hidden; margin: 4px 0 12px; background: linear-gradient(180deg, #16233a 0%, #1f3352 70%, #29426a 100%); }
+  .rm-scene.day { background: linear-gradient(180deg, #1d3550 0%, #2a4a6e 70%, #36608a 100%); }
+  .rm-snow i { position: absolute; top: -14px; color: rgba(230,242,255,.8); font-style: normal; font-size: 11px; animation: rmFall linear infinite; pointer-events: none; }
+  @keyframes rmFall { from { transform: translateY(0) rotate(0); } to { transform: translateY(175px) rotate(200deg); } }
+  .rm-window { position: absolute; top: 12px; left: 14px; width: 46px; height: 40px; border-radius: 8px; background: rgba(140,190,240,.18); box-shadow: inset 0 0 0 2px rgba(220,235,255,.25); display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .rm-floor { position: absolute; left: 0; right: 0; bottom: 0; height: 30px; background: linear-gradient(180deg, rgba(205,230,250,.28), rgba(160,200,235,.16)); border-top: 1px solid rgba(230,245,255,.3); }
+  .rm-ice { position: absolute; bottom: 18px; font-size: 20px; opacity: .9; }
+  .rm-pen { position: absolute; left: 50%; bottom: 14px; margin-left: -70px; font-size: 54px; line-height: 1; cursor: pointer; animation: rmSway 2.6s ease-in-out infinite; transform-origin: 50% 100%; -webkit-tap-highlight-color: transparent; }
+  @keyframes rmSway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+  .rm-bubble { position: absolute; left: calc(50% - 6px); bottom: 64px; max-width: calc(50% - 6px); background: #eef4fb; color: #131824; font-size: 13px; font-weight: 600; line-height: 1.4; padding: 7px 10px; border-radius: 12px 12px 12px 3px; box-shadow: 0 2px 8px rgba(0,0,0,.3); word-break: break-all; }
+  .rm-bubble.pop { animation: rmPop .25s cubic-bezier(.22,1,.36,1); }
+  @keyframes rmPop { from { transform: scale(.85); opacity: .3; } to { transform: none; opacity: 1; } }
+  .rm-status { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #b7c0d0; margin: 0 2px 8px; min-height: 20px; }
+  .rm-status b { color: #fff; }
+  .rm-board { display: grid; gap: 2px; width: 100%; max-width: 420px; aspect-ratio: 1 / 1; margin: 0 auto; padding: 4px; border-radius: 12px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  .rm-cell { position: relative; display: flex; align-items: center; justify-content: center; border-radius: 4px; cursor: pointer; -webkit-tap-highlight-color: transparent; min-width: 0; min-height: 0; }
+  .rm-board.rv { background: #173c46; }
+  .rm-board.rv .rm-cell { background: #215663; }
+  .rm-board.rv .rm-cell.last { box-shadow: inset 0 0 0 2px rgba(255,214,102,.7); }
+  .rm-disc { width: 82%; height: 82%; border-radius: 50%; transition: background .2s; }
+  .rm-disc.p { background: #0b0d12; box-shadow: inset 0 -2px 0 rgba(255,255,255,.08), 0 1px 2px rgba(0,0,0,.5); }
+  .rm-disc.pen { background: #f2f6fb; box-shadow: inset 0 -2px 0 rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.5); }
+  .rm-hint { width: 22%; height: 22%; border-radius: 50%; background: rgba(255,255,255,.28); }
+  .rm-board.gm { background: #222c40; gap: 0; }
+  .rm-board.gm .rm-cell { border-radius: 0; background: linear-gradient(to right, transparent calc(50% - .5px), #4f5c78 calc(50% - .5px), #4f5c78 calc(50% + .5px), transparent calc(50% + .5px)), linear-gradient(to bottom, transparent calc(50% - .5px), #4f5c78 calc(50% - .5px), #4f5c78 calc(50% + .5px), transparent calc(50% + .5px)); }
+  .rm-board.gm .rm-disc { width: 80%; height: 80%; position: relative; z-index: 1; }
+  .rm-board.gm .rm-cell.last .rm-disc::after { content: ''; position: absolute; left: 50%; top: 50%; width: 24%; height: 24%; margin: -12% 0 0 -12%; border-radius: 50%; background: #e53935; }
+  .rm-board.c4 { background: #1d4fa8; gap: 4px; padding: 6px; aspect-ratio: 7 / 6; max-width: 400px; }
+  .rm-board.c4 .rm-cell { background: #0f1729; border-radius: 50%; box-shadow: inset 0 2px 3px rgba(0,0,0,.6); }
+  .rm-board.c4 .rm-disc { width: 88%; height: 88%; }
+  .rm-board.c4 .rm-disc.p { background: #e5484d; }
+  .rm-board.c4 .rm-disc.pen { background: #ffd23f; }
+  .rm-board.c4 .rm-cell.last .rm-disc { box-shadow: 0 0 0 2px rgba(255,255,255,.75); }
+  .rm-board.c4 .rm-hint { background: rgba(229,72,77,.35); width: 40%; height: 40%; }
+  .rm-board.c4 .rm-cell.win .rm-disc { box-shadow: 0 0 0 3px #fff, 0 0 10px 2px rgba(255,214,102,.9); }
+  .rm-board.sg { background: #2b3a55; gap: 4px; padding: 6px; aspect-ratio: 3 / 4; max-width: 300px; }
+  .rm-board.sg .rm-cell { background: #cfe3f2; border-radius: 8px; }
+  .rm-board.sg .rm-cell:nth-child(-n+3) { background: #f2d9de; }
+  .rm-board.sg .rm-cell:nth-child(n+10) { background: #d4ecdf; }
+  .rm-board.sg .rm-cell.last { box-shadow: inset 0 0 0 3px rgba(255,170,40,.85); }
+  .rm-board.sg .rm-cell.sel { box-shadow: inset 0 0 0 3px #1e88e5; background: #9fd0f5; }
+  .rm-board.sg .rm-cell.to .rm-hint { width: 30%; height: 30%; background: rgba(30,136,229,.55); }
+  .rm-board.sg .rm-cell.to.cap { box-shadow: inset 0 0 0 3px #e53935; }
+  .sg-pc { position: relative; width: 92%; height: 92%; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1; }
+  .sg-pc.me { background: #ffffff; box-shadow: 0 2px 0 #1e88e5, 0 0 0 2px #1e88e5; }
+  .sg-pc.pen { background: #ffe9ec; box-shadow: 0 -2px 0 #e53935, 0 0 0 2px #e53935; }
+  .sg-em { font-size: min(9vw, 34px); position: relative; }
+  .sg-pc.pen .sg-em { transform: rotate(180deg); }
+  .sg-bd { position: absolute; right: -6px; top: -6px; font-size: 13px; }
+  .sg-pc.pen .sg-bd { right: auto; top: auto; left: -6px; bottom: -6px; }
+  .sg-nm { margin-top: 3px; font-size: 11px; font-weight: 800; color: #1c2a44; letter-spacing: -.02em; white-space: nowrap; }
+  .sg-pc.pen .sg-nm { color: #8e1c2a; }
+  .sg-pc.me .sg-nm::before { content: '▲'; font-size: 8px; color: #1e88e5; margin-right: 1px; }
+  .sg-pc.pen .sg-nm::before { content: '▼'; font-size: 8px; color: #e53935; margin-right: 1px; }
+  .sg-dot { position: absolute; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; }
+  .sg-pc.me .sg-dot { background: #1e88e5; }
+  .sg-pc.pen .sg-dot { background: #e53935; }
+  .sg-hand { display: none; max-width: 300px; margin: 6px auto; min-height: 44px; align-items: center; gap: 6px; font-size: 12px; color: #b7c0d0; }
+  .sg-on .sg-hand { display: flex; }
+  .sg-hand .lb { flex: none; width: 64px; }
+  .sg-hand .hp { position: relative; width: 46px; height: 46px; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .sg-hand .hp.me { background: #fff; box-shadow: 0 0 0 2px #1e88e5; }
+  .sg-hand .hp.pen { background: #ffe9ec; box-shadow: 0 0 0 2px #e53935; cursor: default; }
+  .sg-hand .hp.sel { background: #9fd0f5; box-shadow: 0 0 0 3px #1e88e5; }
+  .sg-hand .hp .sg-em { font-size: 22px; }
+  .sg-hand .hp .sg-nm { font-size: 9px; margin-top: 1px; }
+  .sg-hand .hp .sg-nm::before { content: none; }
+  .sg-hand .hp i { position: absolute; right: -5px; top: -5px; font-style: normal; font-size: 11px; font-weight: 800; background: #333c4f; color: #fff; border-radius: 99px; padding: 1px 5px; }
+  .sg-help { display: none; max-width: 300px; margin: 4px auto 0; font-size: 11px; color: #8b96a9; line-height: 1.5; }
+  .sg-on .sg-help { display: block; }
+  #rmGameSeg button { padding: 7px 2px; font-size: 13px; line-height: 1.25; }
+  .rm-cell.win { background: rgba(255,214,102,.28) !important; }
+  .rm-board.gm .rm-cell.win .rm-disc { box-shadow: 0 0 0 3px rgba(255,214,102,.85); }
+  .rm-actions { display: flex; justify-content: center; margin: 14px 0 6px; }
+  .rm-retry { border: none; border-radius: 99px; padding: 10px 28px; background: #34405a; color: #fff; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .rm-retry:active { background: #45526f; }
+  .rm-stats { display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px 14px; font-size: 14px; padding: 2px 2px 8px; font-variant-numeric: tabular-nums; }
+  .rm-stats .hd { font-size: 11px; color: #8b96a9; text-align: right; }
+  .rm-stats .nm { font-weight: 600; }
+  .rm-stats .nm.cur { color: #fff; } .rm-stats .nm:not(.cur) { color: #b7c0d0; }
+  .rm-stats .v { text-align: right; font-weight: 700; }
+  .rm-stats .w { color: #6bc5ff; } .rm-stats .l { color: #ff9a7a; } .rm-stats .d { color: #b7c0d0; }
+  @media (prefers-reduced-motion: reduce) { .rm-snow { display: none; } .rm-pen { animation: none; } }
 </style>
 </head>
 <body>
@@ -386,6 +477,7 @@
   <button class="tab active" id="tabCal" onclick="switchTab('cal')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダー</button>
   <button class="tab" id="tabTask" onclick="switchTab('task')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg>タスク<span class="badge" id="taskBadge" style="display:none"></span></button>
   <button class="tab" id="tabWx" onclick="switchTab('wx')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M5.6 5.6l1.4 1.4M3 12h2M18.4 5.6L17 7"/><path d="M8 12a4 4 0 0 1 7.5-1.9"/><path d="M17.5 21H9a4 4 0 1 1 .9-7.9A5 5 0 0 1 19 14.5a3.3 3.3 0 0 1-1.5 6.5z"/></svg>天気</button>
+  <button class="tab" id="tabRoom" onclick="switchTab('room')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>お部屋</button>
 </div>
 </div>
 <div class="cal-sticky" id="calSticky">
@@ -461,6 +553,25 @@
 <div id="wxView">
   <div class="seg wx-seg" id="wxLocSeg"><button type="button" data-l="tokyo" onclick="setWxLoc('tokyo')">東京</button><button type="button" data-l="saitama" onclick="setWxLoc('saitama')">埼玉</button></div>
   <div id="wxBody"><div class="empty"><span class="waddle">🐧</span> 天気を読み込み中ペン…</div></div>
+</div>
+<div id="roomView">
+  <div class="rm-scene" id="rmScene">
+    <div class="rm-snow" aria-hidden="true"><i style="left:8%;animation-duration:7s;animation-delay:-1s">❄</i><i style="left:22%;animation-duration:9s;animation-delay:-4s">❄</i><i style="left:37%;animation-duration:8s;animation-delay:-2s">❄</i><i style="left:55%;animation-duration:10s;animation-delay:-6s">❄</i><i style="left:68%;animation-duration:7.5s;animation-delay:-3s">❄</i><i style="left:81%;animation-duration:9.5s;animation-delay:-5s">❄</i><i style="left:93%;animation-duration:8.5s;animation-delay:-0.5s">❄</i></div>
+    <div class="rm-window" id="rmWindow" aria-hidden="true">🌙</div>
+    <div class="rm-floor" aria-hidden="true"></div>
+    <span class="rm-ice" style="left:10%" aria-hidden="true">🧊</span><span class="rm-ice" style="right:8%;font-size:16px" aria-hidden="true">🧊</span><span class="rm-ice" style="right:20%;font-size:14px;bottom:20px" aria-hidden="true">⛄</span>
+    <div class="rm-pen" id="rmPen" onclick="roomPoke()" role="button" aria-label="ペンちゃん">🐧</div>
+    <div class="rm-bubble" id="rmSay">いらっしゃいペン</div>
+  </div>
+  <div class="seg wx-seg" id="rmGameSeg"><button type="button" data-g="rv" onclick="roomSetGame('rv')">リバーシ</button><button type="button" data-g="gm" onclick="roomSetGame('gm')">五目並べ</button><button type="button" data-g="c4" onclick="roomSetGame('c4')">コネクトフォー</button><button type="button" data-g="sg" onclick="roomSetGame('sg')">ペンギン将棋</button></div>
+  <div class="rm-status" id="rmStatus"></div>
+  <div class="sg-hand" id="rmHandPen"></div>
+  <div class="rm-board" id="rmBoard"></div>
+  <div class="sg-hand" id="rmHandMe"></div>
+  <div class="sg-help" id="rmHelp">あなたは青（下から上へ進む）、ペンちゃんは赤。点の向きに1マス動けるペン。駒をタップ → 青い点のマスをタップ。取った駒は持ち駒になって、空いているマスに打てるペン。コウテイを取るか、コウテイが奥まで行って取られなければ勝ち。</div>
+  <div class="rm-actions"><button type="button" class="rm-retry" onclick="roomRetry()">もう一回</button></div>
+  <div class="wx-sec">対戦成績</div>
+  <div class="rm-stats" id="rmStats"></div>
 </div>
 <div class="toast" id="toast"></div>
 <div class="confirm-bg" id="confirmBg" onclick="if(event.target===this)closeConfirm()">
@@ -626,6 +737,979 @@
     <div class="search-res" id="searchRes"></div>
   </div>
 </div>
+<script id="penRoomLogic">
+  // ============================================================
+  // ペンちゃんのお部屋（2026/12/22）：ボードゲームのロジック（画面に依存しない。room-test.js がこのブロックを読み込んでテストする）
+  // 盤の値：0=空き、1=あなた、2=ペンちゃん
+  // ペンちゃんは激強（袴田さん指示 2026/12/22）：わざと間違える確率は全部0。読みの時間は TIME（ミリ秒）で決める
+  // ============================================================
+  var PenRoom = (function () {
+    'use strict';
+    var P = 1, PEN = 2;
+    var LEVEL = { rv: 0, gm: 0, c4: 0, sg: 0 };              // わざと2番目以下の手を選ぶ確率（0=手加減なし）
+    var TIME = { rv: 650, gm: 450, c4: 600, sg: 600 };          // 1手に使う考える時間の目安（ミリ秒）
+    var HARD_MS = 900;                                 // どんなに長くても1手でここまで（スマホで1秒以内）
+    var ABORT = { abort: true };
+    function deadlineOf(t0, budget) { return t0 + Math.min(budget * 1.5, Math.max(budget, HARD_MS)); }
+    function rngOf(o) { return (o && typeof o.rng === 'function') ? o.rng : Math.random; }
+    function mistakeOf(o, g) { return (o && typeof o.mistake === 'number') ? o.mistake : LEVEL[g]; }
+    function timeOf(o, g) { return (o && typeof o.timeMs === 'number') ? o.timeMs : TIME[g]; }
+    function now() { return Date.now(); }
+    function filled(n) { var a = []; for (var i = 0; i < n; i++) a.push(0); return a; }
+    // 点数順に並んだ手の中から選ぶ（LEVEL が0なら必ず一番いい手）
+    function choose(sorted, o, g) {
+      var rng = rngOf(o), mk = mistakeOf(o, g);
+      if (sorted.length > 1 && mk > 0 && rng() < mk) return sorted[1 + Math.floor(rng() * Math.min(2, sorted.length - 1))].m;
+      return sorted[0].m;
+    }
+
+    // ---------- リバーシ 8x8（あなた=黒が先手） ----------
+    var RV_DIRS = [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]];
+    var RV_W = [
+      100, -20, 10, 5, 5, 10, -20, 100,
+      -20, -50, -2, -2, -2, -2, -50, -20,
+      10, -2, 1, 1, 1, 1, -2, 10,
+      5, -2, 1, 0, 0, 1, -2, 5,
+      5, -2, 1, 0, 0, 1, -2, 5,
+      10, -2, 1, 1, 1, 1, -2, 10,
+      -20, -50, -2, -2, -2, -2, -50, -20,
+      100, -20, 10, 5, 5, 10, -20, 100
+    ];
+    var RV_RAYS = [];   // RV_RAYS[i] = i から8方向にのびるマスの並び
+    (function () {
+      for (var i = 0; i < 64; i++) {
+        var rays = [], r0 = Math.floor(i / 8), c0 = i % 8;
+        for (var d = 0; d < 8; d++) {
+          var ray = [], r = r0 + RV_DIRS[d][0], c = c0 + RV_DIRS[d][1];
+          while (r >= 0 && r < 8 && c >= 0 && c < 8) { ray.push(r * 8 + c); r += RV_DIRS[d][0]; c += RV_DIRS[d][1]; }
+          if (ray.length >= 2) rays.push(ray);
+        }
+        RV_RAYS.push(rays);
+      }
+    })();
+    var RV_CORNER = [0, 7, 56, 63];
+    var RV_XSQ = { 9: 0, 14: 7, 49: 56, 54: 63 };                 // X打ち → 対応する角
+    var RV_CSQ = { 1: 0, 8: 0, 6: 7, 15: 7, 48: 56, 57: 56, 55: 63, 62: 63 };
+    // 探索で試す順番（角 → 辺 → 中 → C打ち → X打ち）
+    var RV_ORDER = [];
+    (function () { for (var i = 0; i < 64; i++) RV_ORDER.push(i); RV_ORDER.sort(function (a, z) { return RV_W[z] - RV_W[a]; }); })();
+
+    function rvInit() { var b = filled(64); b[27] = PEN; b[36] = PEN; b[28] = P; b[35] = P; return b; }
+    function rvFlips(b, i, c) {
+      if (b[i] !== 0) return [];
+      var o = 3 - c, out = [], rays = RV_RAYS[i];
+      for (var d = 0; d < rays.length; d++) {
+        var ray = rays[d], k = 0;
+        while (k < ray.length && b[ray[k]] === o) k++;
+        if (k > 0 && k < ray.length && b[ray[k]] === c) for (var j = 0; j < k; j++) out.push(ray[j]);
+      }
+      return out;
+    }
+    function rvCan(b, i, c) {
+      if (b[i] !== 0) return false;
+      var o = 3 - c, rays = RV_RAYS[i];
+      for (var d = 0; d < rays.length; d++) {
+        var ray = rays[d], k = 0;
+        while (k < ray.length && b[ray[k]] === o) k++;
+        if (k > 0 && k < ray.length && b[ray[k]] === c) return true;
+      }
+      return false;
+    }
+    function rvMoves(b, c) { var m = []; for (var i = 0; i < 64; i++) if (rvCan(b, i, c)) m.push(i); return m; }
+    function rvMobility(b, c) { var n = 0; for (var i = 0; i < 64; i++) if (rvCan(b, i, c)) n++; return n; }
+    function rvPlay(b, i, c) {
+      var f = rvFlips(b, i, c);
+      if (!f.length) return null;
+      var nb = b.slice(); nb[i] = c;
+      for (var k = 0; k < f.length; k++) nb[f[k]] = c;
+      return nb;
+    }
+    function rvCount(b) { var p = 0, pen = 0; for (var i = 0; i < b.length; i++) { if (b[i] === P) p++; else if (b[i] === PEN) pen++; } return { p: p, pen: pen }; }
+    function rvWinner(b) { var n = rvCount(b); return n.p > n.pen ? P : (n.pen > n.p ? PEN : 0); }
+    // c が打った直後の状態：次は誰か／パスか／終局か
+    function rvNext(b, c) {
+      var o = 3 - c;
+      if (rvMobility(b, o)) return { over: false, next: o, pass: false };
+      if (rvMobility(b, c)) return { over: false, next: c, pass: true };
+      return { over: true, next: 0, pass: false, winner: rvWinner(b) };
+    }
+    // 探索用：盤を直接書きかえる（buf に返した石を記録して元に戻せるようにする）
+    var RV_BUF = new Array(64 * 64);
+    function rvDo(b, i, c, sp) {
+      var o = 3 - c, rays = RV_RAYS[i], s0 = sp;
+      for (var d = 0; d < rays.length; d++) {
+        var ray = rays[d], k = 0;
+        while (k < ray.length && b[ray[k]] === o) k++;
+        if (k > 0 && k < ray.length && b[ray[k]] === c) for (var j = 0; j < k; j++) { b[ray[j]] = c; RV_BUF[sp++] = ray[j]; }
+      }
+      if (sp > s0) b[i] = c;
+      return sp;
+    }
+    function rvUndo(b, i, c, s0, sp) { b[i] = 0; var o = 3 - c; for (var j = s0; j < sp; j++) b[RV_BUF[j]] = o; }
+    // 角から辺ぞいに続く、もう返されない石（確定石）の数
+    function rvStable(b, c) {
+      var seen = {}, n = 0;
+      var walks = [[0, 1], [0, 8], [7, -1], [7, 8], [56, 1], [56, -8], [63, -1], [63, -8]];
+      for (var w = 0; w < 8; w++) {
+        var i = walks[w][0], st = walks[w][1];
+        for (var k = 0; k < 8 && b[i] === c; k++) { if (!seen[i]) { seen[i] = 1; n++; } i += st; }
+      }
+      return n;
+    }
+    var RV_WIN = 100000;
+    function rvFinal(b, c) {
+      var me = 0, op = 0;
+      for (var i = 0; i < 64; i++) { if (b[i] === c) me++; else if (b[i]) op++; }
+      var em = 64 - me - op;   // 空きは勝った側のもの（正式ルール）
+      if (me > op) me += em; else if (op > me) op += em;
+      var d = me - op;
+      return d > 0 ? RV_WIN + d * 100 : (d < 0 ? -RV_WIN + d * 100 : 0);
+    }
+    // 評価（c から見た点）：角・確定石・着手可能数・位置
+    function rvEvalS(b, c) {
+      var o = 3 - c, s = 0, empt = 0, nme = 0, i, k;
+      for (i = 0; i < 64; i++) {
+        var v = b[i]; if (!v) { empt++; continue; }
+        if (v === c) nme++;
+        var w = RV_W[i];
+        var cn = RV_XSQ[i] !== undefined ? RV_XSQ[i] : RV_CSQ[i];
+        if (cn !== undefined && b[cn] !== 0) w = 2;       // 角が埋まっていれば X・C打ちは怖くない
+        s += v === c ? w : -w;
+      }
+      if (!empt || !nme || nme === 64 - empt) return rvFinal(b, c);   // 満杯か、どちらかの石が全部なくなった（終局）
+      var cm = 0; for (k = 0; k < 4; k++) { if (b[RV_CORNER[k]] === c) cm++; else if (b[RV_CORNER[k]] === o) cm--; }
+      var m1 = rvMobility(b, c), m2 = rvMobility(b, o);
+      s += cm * 80;
+      s += (rvStable(b, c) - rvStable(b, o)) * 30;
+      s += Math.round(120 * (m1 - m2) / (m1 + m2 + 2));
+      // 相手が打つ角を取れる状態（角の潜在着手）も重く見る
+      for (k = 0; k < 4; k++) { var q = RV_CORNER[k]; if (!b[q]) { if (rvCan(b, q, c)) s += 25; if (rvCan(b, q, o)) s -= 25; } }
+      if (empt <= 12) { var d = 0; for (i = 0; i < 64; i++) { if (b[i] === c) d++; else if (b[i]) d--; } s += d * 4; }
+      return s;
+    }
+    function rvSearch(ctx, b, c, depth, alpha, beta, passed, sp) {
+      if ((++ctx.nodes & 1023) === 0 && now() > ctx.deadline) throw ABORT;
+      if (depth <= 0) return rvEvalS(b, c);
+      var o = 3 - c, any = false, best = -Infinity;
+      var moves = [];
+      for (var q = 0; q < 64; q++) { var i = RV_ORDER[q]; if (rvCan(b, i, c)) moves.push(i); }
+      if (!moves.length) {
+        if (passed) return rvFinal(b, c);
+        return -rvSearch(ctx, b, o, depth, -beta, -alpha, true, sp);
+      }
+      // 残りが多い局面は「相手の打てる場所が少なくなる手」から試す（枝刈りが効く）
+      if (depth >= 3 && moves.length > 1) {
+        var key = {};
+        for (var t = 0; t < moves.length; t++) { var e = rvDo(b, moves[t], c, sp); key[moves[t]] = rvMobility(b, o) * 8 - (RV_W[moves[t]] >> 3); rvUndo(b, moves[t], c, sp, e); }
+        moves.sort(function (a, z) { return key[a] - key[z]; });
+      }
+      for (var k = 0; k < moves.length; k++) {
+        var m = moves[k], e2 = rvDo(b, m, c, sp);
+        var v;
+        try { v = -rvSearch(ctx, b, o, depth - 1, -beta, -alpha, false, e2); } finally { rvUndo(b, m, c, sp, e2); }
+        any = true;
+        if (v > best) best = v;
+        if (v > alpha) alpha = v;
+        if (alpha >= beta) break;
+      }
+      return any ? best : rvEvalS(b, c);
+    }
+    // ルートの全手を深さ depth で採点（窓は全開で正確な点を出す）
+    function rvRoot(ctx, b, c, moves, depth) {
+      var o = 3 - c, out = [], alpha = -Infinity;
+      for (var k = 0; k < moves.length; k++) {
+        var m = moves[k], e = rvDo(b, m, c, 0), v;
+        try { v = -rvSearch(ctx, b, o, depth - 1, -Infinity, -alpha + 1, false, e); } finally { rvUndo(b, m, c, 0, e); }
+        out.push({ m: m, s: v });
+        if (v > alpha) alpha = v;
+      }
+      out.sort(function (a, z) { return z.s - a.s; });
+      return out;
+    }
+    // αβ探索。時間の許すかぎり深く読む（反復深化）。空きが少なければ最後まで読み切る
+    function rvAI(b, c, opts) {
+      var moves = rvMoves(b, c);
+      if (!moves.length) return -1;
+      if (moves.length === 1) return moves[0];
+      var bb = b.slice(), t0 = now(), budget = timeOf(opts, 'rv');
+      var maxD = (opts && opts.depth) || 12;
+      var ctx = { nodes: 0, deadline: deadlineOf(t0, budget) };
+      var empt = 0; for (var i = 0; i < 64; i++) if (!bb[i]) empt++;
+      var best = null, depthDone = 0;
+      moves.sort(function (a, z) { return RV_W[z] - RV_W[a]; });
+      for (var d = 1; d <= Math.min(maxD, empt); d++) {
+        try { best = rvRoot(ctx, bb, c, moves, d); depthDone = d; }
+        catch (e) { if (e !== ABORT) throw e; break; }
+        moves = best.map(function (x) { return x.m; });
+        if (best[0].s >= RV_WIN) break;                              // 勝ちを読み切った
+        if (opts && opts.depth) continue;
+        if (now() - t0 > budget * 0.3) break;                        // 次の深さは間に合わない
+      }
+      if (opts && opts.info) { opts.info.depth = depthDone; opts.info.nodes = ctx.nodes; opts.info.ms = now() - t0; opts.info.exact = depthDone >= empt; }
+      if (!best) return moves[0];
+      return choose(best, opts, 'rv');
+    }
+
+    // ---------- 五目並べ 9x9（あなた=黒が先手。5つ以上並べたら勝ち） ----------
+    var GN = 9, GM_DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    var GM_WIN5 = [];   // 5マスの並び（横・縦・斜め）すべて
+    (function () {
+      for (var r = 0; r < GN; r++) for (var c = 0; c < GN; c++) for (var d = 0; d < 4; d++) {
+        var er = r + GM_DIRS[d][0] * 4, ec = c + GM_DIRS[d][1] * 4;
+        if (er < 0 || er >= GN || ec < 0 || ec >= GN) continue;
+        var w = []; for (var k = 0; k < 5; k++) w.push((r + GM_DIRS[d][0] * k) * GN + c + GM_DIRS[d][1] * k);
+        GM_WIN5.push(w);
+      }
+    })();
+    function gmInit() { return filled(GN * GN); }
+    function gmIn(r, c) { return r >= 0 && r < GN && c >= 0 && c < GN; }
+    // i に c を置いたとして、方向 (dr,dc) の連続数と両端の空き数
+    function gmRun(b, i, c, dr, dc) {
+      var r0 = Math.floor(i / GN), c0 = i % GN, n = 1, open = 0, cells = [i], r, cc;
+      r = r0 + dr; cc = c0 + dc; while (gmIn(r, cc) && b[r * GN + cc] === c) { cells.push(r * GN + cc); n++; r += dr; cc += dc; }
+      if (gmIn(r, cc) && b[r * GN + cc] === 0) open++;
+      r = r0 - dr; cc = c0 - dc; while (gmIn(r, cc) && b[r * GN + cc] === c) { cells.push(r * GN + cc); n++; r -= dr; cc -= dc; }
+      if (gmIn(r, cc) && b[r * GN + cc] === 0) open++;
+      return { n: n, open: open, cells: cells };
+    }
+    function gmWinLine(b, i, c) {
+      for (var d = 0; d < 4; d++) { var r = gmRun(b, i, c, GM_DIRS[d][0], GM_DIRS[d][1]); if (r.n >= 5) return r.cells; }
+      return null;
+    }
+    function gmIsWin(b, i, c) { return !!gmWinLine(b, i, c); }
+    function gmWinner(b) { for (var i = 0; i < b.length; i++) if (b[i] && gmIsWin(b, i, b[i])) return b[i]; return 0; }
+    function gmShape(n, open) {
+      if (n >= 5) return 100000;
+      if (open === 0) return 0;
+      if (n === 4) return open === 2 ? 10000 : 1000;
+      if (n === 3) return open === 2 ? 1000 : 100;
+      if (n === 2) return open === 2 ? 100 : 10;
+      return open === 2 ? 10 : 1;
+    }
+    function gmCellScore(b, i, c) { var s = 0; for (var d = 0; d < 4; d++) { var r = gmRun(b, i, c, GM_DIRS[d][0], GM_DIRS[d][1]); s += gmShape(r.n, r.open); } return s; }
+    function gmCandidates(b) {
+      var out = [], any = false;
+      for (var i = 0; i < b.length; i++) {
+        if (b[i]) { any = true; continue; }
+        var r0 = Math.floor(i / GN), c0 = i % GN, near = false;
+        for (var dr = -2; dr <= 2 && !near; dr++) for (var dc = -2; dc <= 2 && !near; dc++) { var r = r0 + dr, cc = c0 + dc; if (gmIn(r, cc) && b[r * GN + cc]) near = true; }
+        if (near) out.push(i);
+      }
+      if (!any) return [Math.floor(GN * GN / 2)];
+      if (!out.length) for (var k = 0; k < b.length; k++) if (!b[k]) out.push(k);
+      return out;
+    }
+    // 盤全体を見る：c から見た形の点数と、両者の「あと1つで5」になる空き（勝ちマス）
+    var GM_GW = [0, 1, 8, 60, 400];
+    function gmScan(b, c) {
+      var o = 3 - c, s = 0, mw = [], ow = [], mSeen = {}, oSeen = {};
+      for (var k = 0; k < GM_WIN5.length; k++) {
+        var w = GM_WIN5[k], nc = 0, no = 0, em = -1;
+        for (var j = 0; j < 5; j++) { var v = b[w[j]]; if (v === c) nc++; else if (v === o) no++; else em = w[j]; }
+        if (no === 0 && nc) { s += GM_GW[nc]; if (nc === 4 && !mSeen[em]) { mSeen[em] = 1; mw.push(em); } }
+        else if (nc === 0 && no) { s -= GM_GW[no]; if (no === 4 && !oSeen[em]) { oSeen[em] = 1; ow.push(em); } }
+      }
+      return { s: s, mw: mw, ow: ow };
+    }
+    var GM_WIN = 1000000;
+    function gmOrdered(b, c, limit) {
+      var o = 3 - c, cand = gmCandidates(b), mid = (GN - 1) / 2;
+      var sc = cand.map(function (m) {
+        var r = Math.floor(m / GN), cc = m % GN;
+        return { m: m, s: gmCellScore(b, m, c) * 1.1 + gmCellScore(b, m, o) - (Math.abs(r - mid) + Math.abs(cc - mid)) * 0.5 };
+      });
+      sc.sort(function (a, z) { return z.s - a.s; });
+      if (limit && sc.length > limit) sc.length = limit;
+      return sc.map(function (x) { return x.m; });
+    }
+    // 四を打ち続けて勝てる筋（VCF）を探す。見つかれば最初の手、なければ -1
+    function gmVCF(b, c, depth, ctx) {
+      if (depth <= 0) return -1;
+      if (ctx && (++ctx.nodes & 255) === 0 && now() > ctx.deadline) throw ABORT;
+      var o = 3 - c, seen = {}, tries = [];
+      for (var k = 0; k < GM_WIN5.length; k++) {
+        var w = GM_WIN5[k], nc = 0, no = 0;
+        for (var j = 0; j < 5; j++) { if (b[w[j]] === c) nc++; else if (b[w[j]] === o) no++; }
+        if (nc === 3 && no === 0) for (j = 0; j < 5; j++) if (!b[w[j]] && !seen[w[j]]) { seen[w[j]] = 1; tries.push(w[j]); }
+      }
+      for (var t = 0; t < tries.length; t++) {
+        var m = tries[t], ok = false, bl = -1; b[m] = c;
+        try {                                                                      // 時間切れで抜けても盤を必ず元に戻す
+          var sc = gmScan(b, c);
+          if (sc.ow.length === 0 && sc.mw.length >= 2) ok = true;                 // 止めきれない（四四・四三の先）
+          else if (sc.ow.length === 0 && sc.mw.length === 1) {
+            bl = sc.mw[0]; b[bl] = o;
+            var sc2 = gmScan(b, c);
+            if (sc2.ow.length === 0) ok = gmVCF(b, c, depth - 1, ctx) >= 0;         // 相手が止めた手で四ができていなければ続ける
+          }
+        } finally { if (bl >= 0) b[bl] = 0; b[m] = 0; }
+        if (ok) return m;
+      }
+      return -1;
+    }
+    function gmSearch(ctx, b, c, depth, alpha, beta, ply) {
+      if ((++ctx.nodes & 511) === 0 && now() > ctx.deadline) throw ABORT;
+      var sc = gmScan(b, c), o = 3 - c, moves;
+      if (sc.mw.length) return GM_WIN - ply;                          // 次に5ができる
+      if (sc.ow.length >= 2) return -(GM_WIN - ply - 1);              // 相手の勝ちマスが2つ：止めきれない
+      if (sc.ow.length === 1) moves = [sc.ow[0]];                      // 止めるしかない（読みを延長）
+      else {
+        if (depth <= 0) return sc.s;
+        moves = gmOrdered(b, c, 9);
+      }
+      if (!moves.length) return 0;
+      var best = -Infinity;
+      for (var k = 0; k < moves.length; k++) {
+        var m = moves[k]; b[m] = c;
+        var nd = (moves.length === 1 && ply < 14) ? depth : depth - 1, v;
+        try { v = -gmSearch(ctx, b, o, nd, -beta, -alpha, ply + 1); } finally { b[m] = 0; }
+        if (v > best) best = v;
+        if (v > alpha) alpha = v;
+        if (alpha >= beta) break;
+      }
+      return best;
+    }
+    // 1) 勝てる手 2) 相手の勝ち手を止める 3) 四の連続で勝てるなら打つ 4) αβ探索（四三・活三の脅威を読む）
+    // 5) 相手に四の連続で勝たれる手は避ける
+    function gmAI(b, c, opts) {
+      var o = 3 - c, cand = gmCandidates(b), k;
+      if (!cand.length) return -1;
+      for (k = 0; k < cand.length; k++) if (gmIsWin(b, cand[k], c)) return cand[k];
+      for (k = 0; k < cand.length; k++) if (gmIsWin(b, cand[k], o)) return cand[k];
+      if (cand.length === 1) return cand[0];
+      var bb = b.slice(), t0 = now(), budget = timeOf(opts, 'gm');
+      var ctx = { nodes: 0, deadline: t0 + Math.min(budget * 1.3, HARD_MS * 0.8) };
+      var info = (opts && opts.info) || {};
+      try { var f = gmVCF(bb, c, 6, ctx); if (f >= 0) { info.depth = 'VCF'; info.ms = now() - t0; return f; } } catch (e) { if (e !== ABORT) throw e; }
+      var roots = gmOrdered(bb, c, 12), best = roots.map(function (m) { return { m: m, s: 0 }; }), depthDone = 0;
+      var maxD = (opts && opts.depth) || 6;
+      for (var d = 2; d <= maxD; d += 2) {
+        try {
+          var out = [], alpha = -Infinity;
+          for (k = 0; k < roots.length; k++) {
+            var m = roots[k], v; bb[m] = c;
+            try { v = -gmSearch(ctx, bb, o, d - 1, -Infinity, -alpha + 1, 1); } finally { bb[m] = 0; }
+            out.push({ m: m, s: v }); if (v > alpha) alpha = v;
+          }
+          out.sort(function (a, z) { return z.s - a.s; });
+          best = out; depthDone = d; roots = out.map(function (x) { return x.m; });
+          if (best[0].s >= GM_WIN - 50) break;
+          if (!(opts && opts.depth) && now() - t0 > budget * 0.25) break;
+        } catch (e) { if (e !== ABORT) throw e; break; }
+      }
+      info.depth = depthDone; info.nodes = ctx.nodes;
+      if (best[0].s >= GM_WIN - 50) { info.ms = now() - t0; return best[0].m; }
+      // 相手の四連続（VCF）が残る手は後回し
+      var safe = [];
+      var vctx = { nodes: 0, deadline: Math.min(now() + Math.max(60, budget * 0.4), t0 + HARD_MS) };
+      try {
+        for (k = 0; k < best.length && k < 6; k++) {
+          var bad; bb[best[k].m] = c;
+          try { bad = gmVCF(bb, o, 6, vctx) >= 0; } finally { bb[best[k].m] = 0; }
+          if (!bad) { safe.push(best[k]); break; }
+        }
+      } catch (e) { if (e !== ABORT) throw e; }
+      info.ms = now() - t0;
+      if (safe.length) return safe[0].m;
+      return choose(best, opts, 'gm');
+    }
+    function gmWinCells(b, c) { return gmScan(b, c).mw.slice(); }
+
+    // ---------- コネクトフォー 7列x6段（駒は下に落ちる。縦横斜めに4つで勝ち） ----------
+    var CW = 7, CH = 6, C4_ORDER = [3, 2, 4, 1, 5, 0, 6];
+    var C4_DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+    var C4_WIN4 = [];
+    (function () {
+      for (var r = 0; r < CH; r++) for (var c = 0; c < CW; c++) for (var d = 0; d < 4; d++) {
+        var er = r + C4_DIRS[d][0] * 3, ec = c + C4_DIRS[d][1] * 3;
+        if (er < 0 || er >= CH || ec < 0 || ec >= CW) continue;
+        var w = []; for (var k = 0; k < 4; k++) w.push((r + C4_DIRS[d][0] * k) * CW + c + C4_DIRS[d][1] * k);
+        C4_WIN4.push(w);
+      }
+    })();
+    function c4Init() { return filled(CW * CH); }
+    // その列で駒が止まるマス（いちばん下の空き）。満杯なら -1
+    function c4Land(b, col) {
+      if (col < 0 || col >= CW) return -1;
+      for (var r = CH - 1; r >= 0; r--) if (!b[r * CW + col]) return r * CW + col;
+      return -1;
+    }
+    function c4Moves(b) { var m = []; for (var k = 0; k < CW; k++) { var i = c4Land(b, C4_ORDER[k]); if (i >= 0) m.push(i); } return m; }
+    function c4WinLine(b, i, c) {
+      var r0 = Math.floor(i / CW), c0 = i % CW;
+      for (var d = 0; d < 4; d++) {
+        var dr = C4_DIRS[d][0], dc = C4_DIRS[d][1], cells = [i], r, cc;
+        r = r0 + dr; cc = c0 + dc; while (r >= 0 && r < CH && cc >= 0 && cc < CW && b[r * CW + cc] === c) { cells.push(r * CW + cc); r += dr; cc += dc; }
+        r = r0 - dr; cc = c0 - dc; while (r >= 0 && r < CH && cc >= 0 && cc < CW && b[r * CW + cc] === c) { cells.push(r * CW + cc); r -= dr; cc -= dc; }
+        if (cells.length >= 4) return cells;
+      }
+      return null;
+    }
+    function c4IsWin(b, i, c) { return !!c4WinLine(b, i, c); }
+    function c4Winner(b) { for (var i = 0; i < b.length; i++) if (b[i] && c4IsWin(b, i, b[i])) return b[i]; return 0; }
+    var C4_WIN = 100000, C4_WW = [0, 1, 6, 40], C4_N = CW * CH;
+    // 評価（c から見た点）：4マスの並びの埋まり具合＋中央列＋「あと1つで4」の空きマス（脅威）
+    // 脅威は段の偶奇が大事：先手は下から奇数段、後手は偶数段の脅威が最後に効く。同じ列で縦に2つ続く脅威はほぼ勝ち
+    var C4_TC = [], C4_TO = [];   // 評価用の作業場所（そのマスが c／相手の「あと1つで4」か）
+    function c4Eval(b, c) {
+      var o = 3 - c, s = 0, k, j, r, col, i, n1 = 0, n2 = 0, TC = C4_TC, TO = C4_TO;
+      for (i = 0; i < C4_N; i++) { TC[i] = 0; TO[i] = 0; if (b[i] === c) n1++; else if (b[i]) n2++; }
+      for (k = 0; k < C4_WIN4.length; k++) {
+        var w = C4_WIN4[k], nc = 0, no = 0, em = -1;
+        for (j = 0; j < 4; j++) { var v = b[w[j]]; if (v === c) nc++; else if (v === o) no++; else em = w[j]; }
+        if (!no && nc) { s += C4_WW[nc]; if (nc === 3) TC[em] = 1; }
+        else if (!nc && no) { s -= C4_WW[no]; if (no === 3) TO[em] = 1; }
+      }
+      for (r = 0; r < CH; r++) { var v2 = b[r * CW + 3]; if (v2 === c) s += 4; else if (v2 === o) s -= 4; }
+      var first = n1 === n2 ? c : o;
+      for (col = 0; col < CW; col++) {
+        var seen = false, pc = false, po = false;
+        for (r = CH - 1; r >= 0; r--) {
+          i = r * CW + col; if (b[i]) continue;
+          var odd = ((CH - r) & 1) === 1, tc = TC[i] === 1, to = TO[i] === 1;
+          if (tc) { s += 12; if (!seen && (c === first) === odd) s += 25; if (pc) s += 60; }
+          if (to) { s -= 12; if (!seen && (o === first) === odd) s -= 25; if (po) s -= 60; }
+          if (tc || to) seen = true;
+          pc = tc; po = to;
+        }
+      }
+      return s;
+    }
+    // 置換表（同じ局面を何度も読まない）。局面は乱数のxorで表す。1手ごとに空にする
+    var C4_ZA = [], C4_ZB = [], C4_TS = 1 << 18, C4_TM = C4_TS - 1, C4_TT = null;
+    (function () { var s = 0x2545F491; function rnd() { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return s | 0; } for (var i = 0; i < C4_N * 3; i++) { C4_ZA.push(rnd()); C4_ZB.push(rnd()); } })();
+    function c4Table() {
+      if (!C4_TT) C4_TT = { k: new Int32Array(C4_TS), v: new Int32Array(C4_TS), d: new Int8Array(C4_TS), f: new Int8Array(C4_TS), m: new Int8Array(C4_TS) };
+      C4_TT.f.fill(0);
+      return C4_TT;
+    }
+    // h[列] = その列で次に駒が止まるマス（満杯は -1）。b と h は読みながら書きかえて元に戻す
+    function c4Search(ctx, b, h, c, depth, alpha, beta, ply, ka, kb) {
+      if ((++ctx.nodes & 1023) === 0 && now() > ctx.deadline) throw ABORT;
+      var o = 3 - c, k, i, col, moves = [], nOpp = 0, forced = -1;
+      for (k = 0; k < CW; k++) { i = h[C4_ORDER[k]]; if (i < 0) continue; if (c4IsWin(b, i, c)) return C4_WIN - ply; moves.push(i); }
+      if (!moves.length) return 0;                                       // 満杯で引き分け
+      for (k = 0; k < moves.length; k++) if (c4IsWin(b, moves[k], o)) { nOpp++; forced = moves[k]; }
+      if (nOpp >= 2) return -(C4_WIN - ply - 1);                         // 相手の勝ち手が2つ：止めきれない
+      if (nOpp === 1) moves = [forced];                                  // 止めるしかない（読みを延長）
+      else {
+        var safe = [];                                                   // 相手の勝ちマスの真下には打たない
+        for (k = 0; k < moves.length; k++) { i = moves[k]; if (i >= CW && c4IsWin(b, i - CW, o)) continue; safe.push(i); }
+        if (!safe.length) return -(C4_WIN - ply - 1);
+        moves = safe;
+        if (depth <= 0) return c4Eval(b, c);
+      }
+      var tt = ctx.tt, slot = ka & C4_TM;
+      if (tt.f[slot] && tt.k[slot] === kb) {
+        var tf = tt.f[slot], tv = tt.v[slot];
+        if (tt.d[slot] >= depth && (tf === 1 || (tf === 2 && tv >= beta) || (tf === 3 && tv <= alpha))) return tv;
+        var p = moves.indexOf(tt.m[slot]); if (p > 0) { moves.splice(p, 1); moves.unshift(tt.m[slot]); }
+      }
+      var a0 = alpha, best = -Infinity, bm = moves[0], nd = moves.length === 1 ? depth : depth - 1;
+      for (k = 0; k < moves.length; k++) {
+        var m = moves[k], v, z = m * 3 + c; col = m % CW;
+        b[m] = c; h[col] = m >= CW ? m - CW : -1;
+        try { v = -c4Search(ctx, b, h, o, nd, -beta, -alpha, ply + 1, ka ^ C4_ZA[z], kb ^ C4_ZB[z]); } finally { b[m] = 0; h[col] = m; }
+        if (v > best) { best = v; bm = m; }
+        if (v > alpha) alpha = v;
+        if (alpha >= beta) break;
+      }
+      tt.k[slot] = kb; tt.v[slot] = best; tt.d[slot] = depth < 0 ? 0 : depth; tt.m[slot] = bm;
+      tt.f[slot] = best <= a0 ? 3 : (best >= beta ? 2 : 1);              // 1=正確 2=下限 3=上限
+      return best;
+    }
+    // 1) 勝てる手 2) 相手の勝ち手を止める 3) αβ探索（反復深化＋置換表。時間内で深く読む。空きが少なければ最後まで読み切る）
+    function c4AI(b, c, opts) {
+      var o = 3 - c, moves = c4Moves(b), k;
+      if (!moves.length) return -1;
+      for (k = 0; k < moves.length; k++) if (c4IsWin(b, moves[k], c)) return moves[k];
+      for (k = 0; k < moves.length; k++) if (c4IsWin(b, moves[k], o)) return moves[k];
+      if (moves.length === 1) return moves[0];
+      var bb = b.slice(), t0 = now(), budget = timeOf(opts, 'c4'), h = [], ka = 0, kb = 0, empt = 0;
+      for (k = 0; k < CW; k++) h.push(c4Land(bb, k));
+      for (k = 0; k < C4_N; k++) { if (bb[k]) { ka ^= C4_ZA[k * 3 + bb[k]]; kb ^= C4_ZB[k * 3 + bb[k]]; } else empt++; }
+      var maxD = (opts && opts.depth) || 42;
+      var ctx = { nodes: 0, deadline: deadlineOf(t0, budget), tt: c4Table() }, best = null, depthDone = 0;
+      for (var d = 1; d <= Math.min(maxD, empt); d++) {
+        try {
+          var out = [], alpha = -Infinity;
+          for (k = 0; k < moves.length; k++) {
+            var m = moves[k], v, z = m * 3 + c, col = m % CW;
+            bb[m] = c; h[col] = m >= CW ? m - CW : -1;
+            try { v = -c4Search(ctx, bb, h, o, d - 1, -Infinity, -alpha + 1, 1, ka ^ C4_ZA[z], kb ^ C4_ZB[z]); } finally { bb[m] = 0; h[col] = m; }
+            out.push({ m: m, s: v, k: k }); if (v > alpha) alpha = v;
+          }
+          out.sort(function (a, z2) { return (z2.s - a.s) || (a.k - z2.k); });
+          best = out; depthDone = d; moves = out.map(function (x) { return x.m; });
+          if (best[0].s >= C4_WIN - 100) break;                               // 勝ちを読み切った
+          if (!(opts && opts.depth) && now() - t0 > budget * 0.45) break;     // 次の深さは間に合わない（途中で時間切れなら1つ前の深さの答えを使う）
+        } catch (e) { if (e !== ABORT) throw e; break; }
+      }
+      if (!best) return moves[0];
+      if (opts && opts.info) { opts.info.depth = depthDone; opts.info.nodes = ctx.nodes; opts.info.ms = now() - t0; }
+      return choose(best, opts, 'c4');
+    }
+
+    // ---------- ペンギン将棋 3列x4段（どうぶつしょうぎと同じルール。あなたが先手で下側） ----------
+    // 局面 s：長さ18の配列。s[0..11]=盤（上の段が 0,1,2、いちばん下の段が 9,10,11）
+    //   マスの値：0=空き、持ち主*8+駒（あなた=8台、ペンちゃん=16台）
+    //   s[12..14]=あなたの持ち駒、s[15..17]=ペンちゃんの持ち駒（並びはジェンツー、アデリー、ヒナの数）
+    // 手の番号：元*16+先。元が12〜14なら持ち駒を打つ（12=ジェンツー、13=アデリー、14=ヒナ）
+    var SG_K = 1, SG_R = 2, SG_B = 3, SG_P = 4, SG_G = 5;   // コウテイ(王)、ジェンツー(縦横)、アデリー(斜め)、ヒナ(前)、キング(ヒナが成る)
+    var SG_PIECES = {
+      1: { name: 'コウテイ', full: 'コウテイペンギン', emoji: '🐧', badge: '👑', role: 'ライオン（王）：全方向に1マス' },
+      2: { name: 'ジェンツー', full: 'ジェンツーペンギン', emoji: '🐧', badge: '➕', role: 'キリン：縦横に1マス' },
+      3: { name: 'アデリー', full: 'アデリーペンギン', emoji: '🐧', badge: '✖️', role: 'ゾウ：斜めに1マス' },
+      4: { name: 'ヒナ', full: 'ペンギンのヒナ', emoji: '🐣', badge: '', role: 'ヒヨコ：前に1マス。いちばん奥でキングに成る' },
+      5: { name: 'キング', full: 'キングペンギン', emoji: '🐧', badge: '⭐', role: 'ニワトリ：斜め後ろ以外の6方向に1マス' }
+    };
+    var SG_STEPS = {   // あなた側から見た [行, 列] のずれ（前＝行-1）
+      1: [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0], [1, 1]],
+      2: [[-1, 0], [1, 0], [0, -1], [0, 1]],
+      3: [[-1, -1], [-1, 1], [1, -1], [1, 1]],
+      4: [[-1, 0]],
+      5: [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0]]
+    };
+    var SG_HT = [SG_R, SG_B, SG_P], SG_HI = { 2: 0, 3: 1, 4: 2, 5: 2 };   // 持ち駒の並び／取った駒 → 持ち駒の場所（キングはヒナに戻る）
+    var SG_VAL = [0, 0, 30, 27, 10, 34], SG_HVAL = [33, 30, 12];
+    var SG_WIN = 100000, SG_MAX_PLY = 200, SG_DRAWNO = 25;
+    var SG_TO = [null, [], []], SG_MASK = [null, [], []];   // SG_TO[持ち主][駒][元] = 動ける先の一覧、SG_MASK はそのビット
+    (function () {
+      for (var c = 1; c <= 2; c++) for (var t = 0; t <= 5; t++) {
+        SG_TO[c][t] = []; SG_MASK[c][t] = [];
+        for (var i = 0; i < 12; i++) {
+          var to = [], mk = 0, r = Math.floor(i / 3), cc = i % 3, st = SG_STEPS[t] || [];
+          for (var k = 0; k < st.length; k++) {
+            var dr = c === 1 ? st[k][0] : -st[k][0], dc = c === 1 ? st[k][1] : -st[k][1], nr = r + dr, nc = cc + dc;
+            if (nr >= 0 && nr < 4 && nc >= 0 && nc < 3) { to.push(nr * 3 + nc); mk |= 1 << (nr * 3 + nc); }
+          }
+          SG_TO[c][t].push(to); SG_MASK[c][t].push(mk);
+        }
+      }
+    })();
+    function sgInit() {
+      var s = filled(18);
+      s[0] = 16 + SG_R; s[1] = 16 + SG_K; s[2] = 16 + SG_B; s[4] = 16 + SG_P;   // ペンちゃん（上）
+      s[9] = 8 + SG_B; s[10] = 8 + SG_K; s[11] = 8 + SG_R; s[7] = 8 + SG_P;     // あなた（下）
+      return s;
+    }
+    function sgGoal(c, i) { return c === 1 ? i < 3 : i >= 9; }                  // 相手陣のいちばん奥
+    function sgKingAt(s, c) { for (var i = 0; i < 12; i++) if (s[i] === c * 8 + SG_K) return i; return -1; }
+    function sgAttacked(s, i, by) {
+      var bit = 1 << i;
+      for (var j = 0; j < 12; j++) { var v = s[j]; if (v && (v >> 3) === by && (SG_MASK[by][v & 7][j] & bit)) return true; }
+      return false;
+    }
+    // 元（盤のマス 0..11 か持ち駒 12..14）から動ける先
+    function sgDests(s, from, c) {
+      var out = [], i;
+      if (from >= 12) { var hk = from - 12; if (hk > 2 || !s[(c === 1 ? 12 : 15) + hk]) return out; for (i = 0; i < 12; i++) if (!s[i]) out.push(i); return out; }
+      var v = s[from]; if (!v || (v >> 3) !== c) return out;
+      var to = SG_TO[c][v & 7][from];
+      for (i = 0; i < to.length; i++) if ((s[to[i]] >> 3) !== c) out.push(to[i]);
+      return out;
+    }
+    function sgMoves(s, c) {
+      var out = [], i, k, hb = c === 1 ? 12 : 15;
+      for (i = 0; i < 12; i++) { var v = s[i]; if (!v || (v >> 3) !== c) continue; var to = SG_TO[c][v & 7][i]; for (k = 0; k < to.length; k++) if ((s[to[k]] >> 3) !== c) out.push(i * 16 + to[k]); }
+      for (k = 0; k < 3; k++) if (s[hb + k]) for (i = 0; i < 12; i++) if (!s[i]) out.push((12 + k) * 16 + i);
+      return out;
+    }
+    // 手を指した後の局面（チェックなし）。ヒナが奥に動いたらキングに成る（打ったときは成らない）。取った駒は持ち駒に
+    function sgDo(s, m, c) {
+      var n = s.slice(), f = m >> 4, t = m & 15, hb = c === 1 ? 12 : 15;
+      if (f >= 12) { n[hb + f - 12]--; n[t] = c * 8 + SG_HT[f - 12]; return n; }
+      var v = n[f], cap = n[t] & 7;
+      if (cap && cap !== SG_K) n[hb + SG_HI[cap]]++;
+      n[f] = 0;
+      if ((v & 7) === SG_P && sgGoal(c, t)) v = c * 8 + SG_G;
+      n[t] = v;
+      return n;
+    }
+    function sgPlay(s, m, c) { return sgMoves(s, c).indexOf(m) >= 0 ? sgDo(s, m, c) : null; }
+    // c が指した直後の判定：{over, winner, next, pass, line, reason('catch'=王を取った / 'try'=トライ / 'stuck'=動けない)}
+    function sgStep(s, c, m) {
+      var o = 3 - c, ko = sgKingAt(s, o), kc = sgKingAt(s, c), to = typeof m === 'number' ? (m & 15) : -1;
+      if (ko < 0) return { over: true, winner: c, next: 0, pass: false, line: to >= 0 ? [to] : null, reason: 'catch' };
+      if (sgGoal(o, ko)) return { over: true, winner: o, next: 0, pass: false, line: [ko], reason: 'try' };   // 相手のコウテイが奥で生き残った
+      if (kc >= 0 && sgGoal(c, kc) && !sgAttacked(s, kc, o)) return { over: true, winner: c, next: 0, pass: false, line: [kc], reason: 'try' };
+      if (!sgMoves(s, o).length) return { over: true, winner: c, next: 0, pass: false, line: null, reason: 'stuck' };
+      return { over: false, winner: 0, next: o, pass: false, line: null, reason: '' };
+    }
+    function sgKey(s, c) { return s.join(',') + '/' + c; }   // 同じ局面の判定用（千日手）
+    function sgEval(s, c) {
+      var sc = 0, i, v, o, t, w, hc = c === 1 ? 12 : 15, ho = c === 1 ? 15 : 12;
+      for (i = 0; i < 12; i++) {
+        v = s[i]; if (!v) continue; o = v >> 3; t = v & 7;
+        w = SG_VAL[t] + SG_TO[o][t][i].length;                                 // 駒の点＋動ける広さ
+        if (t === SG_K) { var row = Math.floor(i / 3); w += (o === 1 ? 3 - row : row) * 4; }
+        else if (t === SG_P) { var pr = Math.floor(i / 3); w += (o === 1 ? 3 - pr : pr); }
+        sc += o === c ? w : -w;
+      }
+      for (i = 0; i < 3; i++) sc += (s[hc + i] - s[ho + i]) * SG_HVAL[i];
+      return sc;
+    }
+    var SG_ZA = [], SG_ZB = [], SG_TS = 1 << 17, SG_TM = SG_TS - 1, SG_TT = null;
+    (function () { var x = 0x1F2E3D4C; function rnd() { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return x | 0; } for (var i = 0; i < 12 * 24 + 18 + 1; i++) { SG_ZA.push(rnd()); SG_ZB.push(rnd()); } })();
+    function sgHash(s, c, which) {
+      var Z = which ? SG_ZB : SG_ZA, h = c === 2 ? Z[306] : 0, i;
+      for (i = 0; i < 12; i++) if (s[i]) h ^= Z[i * 24 + s[i]];
+      for (i = 0; i < 6; i++) if (s[12 + i]) h ^= Z[288 + i * 3 + s[12 + i]];
+      return h;
+    }
+    function sgTable() {
+      if (!SG_TT) SG_TT = { k: new Int32Array(SG_TS), v: new Int32Array(SG_TS), d: new Int8Array(SG_TS), f: new Int8Array(SG_TS), m: new Int16Array(SG_TS) };
+      SG_TT.f.fill(0);
+      return SG_TT;
+    }
+    // 手の並べかえ用の点（駒を取る手 → 成る手 → コウテイが奥へ → 他）
+    function sgOrderScore(s, m, c) {
+      var f = m >> 4, t = m & 15, cap = s[t] & 7;
+      if (f >= 12) return 0;
+      var sc = 0, mv = s[f] & 7;
+      if (cap) sc += 1000 + (cap === SG_K ? 100000 : SG_VAL[cap] * 10) - SG_VAL[mv];
+      if (mv === SG_P && sgGoal(c, t)) sc += 500;
+      if (mv === SG_K && sgGoal(c, t)) sc += 800;
+      return sc;
+    }
+    // 局面の最初に見る勝ち負け：相手のコウテイを取れる → 勝ち。相手のコウテイが奥にいて取れない → 負け
+    function sgTerminal(s, c, ply) {
+      var o = 3 - c, ko = sgKingAt(s, o);
+      if (ko < 0) return -(SG_WIN - ply);
+      if (sgAttacked(s, ko, c)) return SG_WIN - ply;
+      if (sgGoal(o, ko)) return -(SG_WIN - ply);
+      return null;
+    }
+    // 読みの最後：駒を取る手とコウテイが奥へ行く手だけ読む（取り合いの途中で止めない）
+    function sgQuiet(ctx, s, c, alpha, beta, ply, qd) {
+      if ((++ctx.nodes & 1023) === 0 && now() > ctx.deadline) throw ABORT;
+      var tv = sgTerminal(s, c, ply); if (tv !== null) return tv;
+      var stand = sgEval(s, c);
+      if (stand >= beta || qd <= 0) return stand;
+      if (stand > alpha) alpha = stand;
+      var ms = sgMoves(s, c), list = [], k;
+      for (k = 0; k < ms.length; k++) { var m = ms[k], t = m & 15, f = m >> 4; if (f < 12 && (s[t] || ((s[f] & 7) === SG_K && sgGoal(c, t)))) list.push({ m: m, o: sgOrderScore(s, m, c) }); }
+      list.sort(function (a, z) { return z.o - a.o; });
+      for (k = 0; k < list.length; k++) {
+        var v = -sgQuiet(ctx, sgDo(s, list[k].m, c), 3 - c, -beta, -alpha, ply + 1, qd - 1);
+        if (v > alpha) { alpha = v; if (alpha >= beta) break; }
+      }
+      return alpha;
+    }
+    function sgSearch(ctx, s, c, depth, alpha, beta, ply) {
+      if ((++ctx.nodes & 1023) === 0 && now() > ctx.deadline) throw ABORT;
+      var tv = sgTerminal(s, c, ply); if (tv !== null) return tv;
+      if (depth <= 0) return sgQuiet(ctx, s, c, alpha, beta, ply, 6);
+      var ms = sgMoves(s, c);
+      if (!ms.length) return -(SG_WIN - ply);                                  // 動けない：負け
+      var tt = ctx.tt, ka = sgHash(s, c, 0), kb = sgHash(s, c, 1), slot = ka & SG_TM, ttm = -1, k;
+      if (tt.f[slot] && tt.k[slot] === kb) {
+        var tf = tt.f[slot], tvv = tt.v[slot];
+        if (tvv > SG_WIN - 1000) tvv -= ply; else if (tvv < -(SG_WIN - 1000)) tvv += ply;
+        if (tt.d[slot] >= depth && (tf === 1 || (tf === 2 && tvv >= beta) || (tf === 3 && tvv <= alpha))) return tvv;
+        ttm = tt.m[slot];
+      }
+      var kl = ctx.killer[ply] || -1, list = [];
+      for (k = 0; k < ms.length; k++) { var m0 = ms[k]; list.push({ m: m0, o: m0 === ttm ? 1e9 : (sgOrderScore(s, m0, c) + (m0 === kl ? 900 : 0)) }); }
+      list.sort(function (a, z) { return z.o - a.o; });
+      var a0 = alpha, best = -Infinity, bm = list[0].m, o = 3 - c;
+      for (k = 0; k < list.length; k++) {
+        var m = list[k].m, v = -sgSearch(ctx, sgDo(s, m, c), o, depth - 1, -beta, -alpha, ply + 1);
+        if (v > best) { best = v; bm = m; }
+        if (v > alpha) alpha = v;
+        if (alpha >= beta) { if (!(s[m & 15]) && (m >> 4) < 12) ctx.killer[ply] = m; break; }
+      }
+      var sv = best > SG_WIN - 1000 ? best + ply : (best < -(SG_WIN - 1000) ? best - ply : best);
+      tt.k[slot] = kb; tt.v[slot] = sv; tt.d[slot] = depth; tt.m[slot] = bm;
+      tt.f[slot] = best <= a0 ? 3 : (best >= beta ? 2 : 1);                    // 1=正確 2=下限 3=上限
+      return best;
+    }
+    // αβ探索（反復深化＋置換表＋取り合いの読み足し）。opts.hist = { 局面キー: 出た回数 } を渡すと千日手（3回目）を引き分けとして読む
+    function sgAI(s, c, opts) {
+      var o = 3 - c, moves = sgMoves(s, c), k;
+      if (!moves.length) return -1;
+      var ko = sgKingAt(s, o);
+      for (k = 0; k < moves.length; k++) if ((moves[k] & 15) === ko) return moves[k];                  // コウテイを取る
+      for (k = 0; k < moves.length; k++) { var w = sgDo(s, moves[k], c), st = sgStep(w, c, moves[k]); if (st.over && st.winner === c) return moves[k]; }   // トライで勝ち
+      if (moves.length === 1) return moves[0];
+      var t0 = now(), budget = timeOf(opts, 'sg'), hist = (opts && opts.hist) || null, maxD = (opts && opts.depth) || 40;
+      var ctx = { nodes: 0, deadline: Math.min(deadlineOf(t0, budget), t0 + HARD_MS - 80), tt: sgTable(), killer: [] }, best = null, depthDone = 0;   // 後片付けの分だけ早めに止める
+      moves.sort(function (a, z) { return sgOrderScore(s, z, c) - sgOrderScore(s, a, c); });
+      for (var d = 1; d <= maxD; d++) {
+        try {
+          var out = [], alpha = -Infinity;
+          for (k = 0; k < moves.length; k++) {
+            var m = moves[k], nb = sgDo(s, m, c), v;
+            if (hist && (hist[sgKey(nb, o)] || 0) >= 2) v = -SG_DRAWNO;        // 同じ局面3回目：引き分け（勝ちをねらうので少し悪い点にする）
+            else v = -sgSearch(ctx, nb, o, d - 1, -Infinity, -alpha + 1, 1);
+            out.push({ m: m, s: v, k: k }); if (v > alpha) alpha = v;
+          }
+          out.sort(function (a, z2) { return (z2.s - a.s) || (a.k - z2.k); });
+          best = out; depthDone = d; moves = out.map(function (x) { return x.m; });
+          if (best[0].s >= SG_WIN - 1000) break;                                // 勝ちを読み切った
+          if (best[0].s <= -(SG_WIN - 1000)) break;                             // どの手も負け（いちばん長く粘る手）
+          if (!(opts && opts.depth) && now() - t0 > budget * 0.45) break;
+        } catch (e) { if (e !== ABORT) throw e; break; }
+      }
+      if (!best) return moves[0];
+      if (opts && opts.info) { opts.info.depth = depthDone; opts.info.nodes = ctx.nodes; opts.info.ms = now() - t0; opts.info.score = best[0].s; }
+      return choose(best, opts, 'sg');
+    }
+
+    // ---------- 共通 ----------
+    var GAMES = { rv: { name: 'リバーシ', cols: 8, rows: 8 }, gm: { name: '五目並べ', cols: 9, rows: 9 }, c4: { name: 'コネクトフォー', cols: 7, rows: 6 }, sg: { name: 'ペンギン将棋', cols: 3, rows: 4 } };
+    function init(g) { return g === 'rv' ? rvInit() : (g === 'gm' ? gmInit() : (g === 'sg' ? sgInit() : c4Init())); }
+    // c が i に打てるなら打った後の盤、だめなら null（コネクトフォーは i が列のいちばん下の空きのときだけ。ペンギン将棋は i が手の番号）
+    function play(g, b, i, c) {
+      if (g === 'rv') return rvPlay(b, i, c);
+      if (g === 'sg') return sgPlay(b, i, c);
+      if (i < 0 || i >= b.length || b[i] !== 0) return null;
+      if (g === 'c4' && c4Land(b, i % CW) !== i) return null;
+      var nb = b.slice(); nb[i] = c; return nb;
+    }
+    // タップしたマス → 実際に置くマス（コネクトフォーは列の下まで落とす）
+    function target(g, b, i) { return g === 'c4' ? c4Land(b, i % CW) : i; }
+    // c が i に打った直後の判定：{over, winner(1/2/0), next, pass, line}
+    function step(g, b, i, c) {
+      if (g === 'rv') { var s = rvNext(b, c); s.line = null; return s; }
+      if (g === 'sg') return sgStep(b, c, i);
+      var line = b[i] === c ? (g === 'gm' ? gmWinLine(b, i, c) : c4WinLine(b, i, c)) : null;
+      if (line) return { over: true, winner: c, next: 0, pass: false, line: line };
+      if (b.indexOf(0) < 0) return { over: true, winner: 0, next: 0, pass: false, line: null };
+      return { over: false, next: 3 - c, pass: false, line: null };
+    }
+    function ai(g, b, c, opts) { return g === 'rv' ? rvAI(b, c, opts) : (g === 'gm' ? gmAI(b, c, opts) : (g === 'sg' ? sgAI(b, c, opts) : c4AI(b, c, opts))); }
+
+    // ---------- 成績 ----------
+    function statsEmpty() { return { rv: { w: 0, l: 0, d: 0 }, gm: { w: 0, l: 0, d: 0 }, c4: { w: 0, l: 0, d: 0 }, sg: { w: 0, l: 0, d: 0 } }; }
+    function statsNorm(raw) {
+      var s = statsEmpty();
+      if (raw && typeof raw === 'object') Object.keys(s).forEach(function (g) {
+        if (raw[g] && typeof raw[g] === 'object') ['w', 'l', 'd'].forEach(function (k) { var v = Number(raw[g][k]); if (v >= 0 && isFinite(v)) s[g][k] = Math.floor(v); });
+      });
+      return s;
+    }
+    // res：'w'=あなたの勝ち、'l'=あなたの負け、'd'=引き分け
+    function statsAdd(st, g, res) { var s = statsNorm(st); if (s[g] && (res === 'w' || res === 'l' || res === 'd')) s[g][res]++; return s; }
+    function resultOf(winner) { return winner === P ? 'w' : (winner === PEN ? 'l' : 'd'); }
+
+    // ---------- ペンちゃんのセリフ ----------
+    var GREET = {
+      morning: ['おはようペン', '朝ごはん食べたペン？', '今日もがんばるペン'],
+      noon: ['こんにちはペン', 'お昼休みに一局どうペン？', 'ちょっと休憩するペン'],
+      evening: ['おつかれさまペン', '今日もよくがんばったペン', '一局やってくペン？'],
+      night: ['こんばんはペン', '寝る前に一局だけペン', '夜ふかしはほどほどにペン']
+    };
+    var LINES = {
+      start: { rv: 'リバーシやるペン。本気でいくペン', gm: '五目並べペン。手加減しないペン', c4: 'コネクトフォーペン。4つ並べたら勝ちペン', sg: 'ペンギン将棋ペン。コウテイを取るか奥まで行けたら勝ちペン' },
+      sg: {
+        catchW: 'コウテイを取られたペン…', catchL: 'コウテイいただきペン！', tryW: 'トライされたペン…', tryL: 'トライ成功ペン！',
+        stuck: '動けなくなったペン', rep: '同じ局面が3回で引き分けペン', long: '長くなったから引き分けペン',
+        check: ['コウテイがねらわれてるペン', 'コウテイあぶないペン']
+      },
+      w: ['まけたペン…次は負けないペン', 'つよいペン！もう一回やるペン', 'くやしいペン…'],
+      l: ['ペンちゃんの勝ちペン！', 'やったペン！', 'まだまだペンね'],
+      d: ['引き分けペン', 'いい勝負だったペン'],
+      think: ['うーん…', '考え中ペン…', 'ここかなペン…'],
+      poke: ['なにペン？', 'くすぐったいペン', 'あそぼペン']
+    };
+    function timeSlot(h) { return (h >= 5 && h < 11) ? 'morning' : (h >= 11 && h < 17) ? 'noon' : (h >= 17 && h < 22) ? 'evening' : 'night'; }
+    function pick(arr, rng) { return arr[Math.floor((rng || Math.random)() * arr.length)]; }
+    function greet(h, rng) { return pick(GREET[timeSlot(h)], rng); }
+
+    return {
+      P: P, PEN: PEN, LEVEL: LEVEL, TIME: TIME, GAMES: GAMES,
+      rvInit: rvInit, rvFlips: rvFlips, rvMoves: rvMoves, rvPlay: rvPlay, rvCount: rvCount, rvWinner: rvWinner, rvNext: rvNext, rvAI: rvAI,
+      gmInit: gmInit, gmIsWin: gmIsWin, gmWinLine: gmWinLine, gmWinner: gmWinner, gmAI: gmAI, gmWinCells: gmWinCells,
+      c4Init: c4Init, c4Land: c4Land, c4Moves: c4Moves, c4WinLine: c4WinLine, c4IsWin: c4IsWin, c4Winner: c4Winner, c4AI: c4AI,
+      SG: { K: SG_K, R: SG_R, B: SG_B, P: SG_P, G: SG_G, PIECES: SG_PIECES, STEPS: SG_STEPS, HAND: SG_HT, MAX_PLY: SG_MAX_PLY },
+      sgInit: sgInit, sgMoves: sgMoves, sgDests: sgDests, sgPlay: sgPlay, sgStep: sgStep, sgAttacked: sgAttacked, sgKingAt: sgKingAt, sgGoal: sgGoal, sgKey: sgKey, sgEval: sgEval, sgAI: sgAI,
+      init: init, play: play, target: target, step: step, ai: ai,
+      statsEmpty: statsEmpty, statsNorm: statsNorm, statsAdd: statsAdd, resultOf: resultOf,
+      GREET: GREET, LINES: LINES, timeSlot: timeSlot, pick: pick, greet: greet
+    };
+  })();
+</script>
+<script>
+  // ============================================================
+  // ペンちゃんのお部屋（2026/12/22）：画面
+  // ============================================================
+  (function () {
+    var R = PenRoom, ST_KEY = 'penchan_room_stats_v1', G_KEY = 'penchan_room_game';
+    var S = { game: 'rv', board: null, turn: 1, over: false, busy: false, last: -1, line: null, timer: 0, sel: -1, hist: {}, ply: 0 };
+    var stats = R.statsEmpty();
+    try { stats = R.statsNorm(JSON.parse(localStorage.getItem(ST_KEY) || 'null')); } catch (e) {}
+    try { var g0 = localStorage.getItem(G_KEY); if (R.GAMES[g0]) S.game = g0; } catch (e) {}
+    function $(id) { return document.getElementById(id); }
+    function say(t) {
+      var el = $('rmSay'); if (!el) return;
+      el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    }
+    function newGame(g) {
+      clearTimeout(S.timer);
+      if (g) S.game = g;
+      S.board = R.init(S.game); S.turn = 1; S.over = false; S.busy = false; S.last = -1; S.line = null;
+      S.sel = -1; S.hist = {}; S.ply = 0;
+      if (S.game === 'sg') S.hist[R.sgKey(S.board, 1)] = 1;
+      say(R.LINES.start[S.game]);
+      render();
+    }
+    function finish(res) {
+      S.over = true; S.busy = false; S.line = res.line || null; S.sel = -1;
+      var r = R.resultOf(res.winner);
+      stats = R.statsAdd(stats, S.game, r);
+      try { localStorage.setItem(ST_KEY, JSON.stringify(stats)); } catch (e) {}
+      var t = R.pick(R.LINES[r]);
+      if (S.game === 'rv') { var n = R.rvCount(S.board); t += '（' + n.p + '対' + n.pen + '）'; }
+      if (S.game === 'sg') {
+        var L = R.LINES.sg, why = res.reason === 'catch' ? (r === 'w' ? L.catchW : L.catchL) : (res.reason === 'try' ? (r === 'w' ? L.tryW : L.tryL) : (L[res.reason] || ''));
+        if (res.reason === 'stuck') why = r === 'w' ? L.stuck : 'もう動けないペン？';
+        if (why) t = why + ' ' + t;
+      }
+      say(t);
+    }
+    function apply(nb, i, c) {
+      S.board = nb; S.last = i;
+      var res = R.step(S.game, nb, i, c);
+      if (!res.over && S.game === 'sg') {                     // 千日手（同じ局面3回）と長すぎる対局は引き分け
+        var key = R.sgKey(nb, res.next); S.hist[key] = (S.hist[key] || 0) + 1; S.ply++;
+        if (S.hist[key] >= 3) res = { over: true, winner: 0, line: null, reason: 'rep' };
+        else if (S.ply >= R.SG.MAX_PLY) res = { over: true, winner: 0, line: null, reason: 'long' };
+      }
+      if (res.over) { finish(res); render(); return; }
+      S.turn = res.next;
+      if (res.pass) say(res.next === 1 ? 'ペンちゃんは置ける所がないペン。もう一回どうぞペン' : '置ける所がないからパスペン');
+      render();
+      if (S.turn === 2) {
+        S.busy = true;
+        if (!res.pass) say(R.pick(R.LINES.think));
+        S.timer = setTimeout(penMove, res.pass ? 1100 : 520);
+      }
+    }
+    function penMove() {
+      if (S.over || S.turn !== 2) { S.busy = false; return; }
+      var i = R.ai(S.game, S.board, 2, S.game === 'sg' ? { hist: S.hist } : undefined), nb = i >= 0 ? R.play(S.game, S.board, i, 2) : null;
+      S.busy = false;
+      if (!nb) { S.turn = 1; render(); return; }
+      apply(nb, i, 2);
+      if (!S.over && S.turn === 1) {
+        var k1 = S.game === 'sg' ? R.sgKingAt(S.board, 1) : -1;
+        say(k1 >= 0 && R.sgAttacked(S.board, k1, 2) ? R.pick(R.LINES.sg.check) : R.pick(['どうぞペン', 'あなたの番ペン', 'つぎどうぞペン']));
+      }
+    }
+    // ペンギン将棋のタップ：i = 盤のマス 0..11、持ち駒 12..14
+    function sgTap(i) {
+      var b = S.board;
+      if (S.sel >= 0 && i < 12 && R.sgDests(b, S.sel, 1).indexOf(i) >= 0) {
+        var m = S.sel * 16 + i, nb = R.play('sg', b, m, 1);
+        S.sel = -1;
+        if (nb) { apply(nb, m, 1); return; }
+      }
+      var mine = i < 12 ? (b[i] >> 3) === 1 : (i <= 14 && b[i] > 0);
+      if (mine && S.sel !== i) {
+        S.sel = i;
+        if (!R.sgDests(b, i, 1).length) say('その駒は動けないペン');
+      } else S.sel = -1;
+      render();
+    }
+    window.roomTap = function (i) {
+      if (S.busy || S.over || S.turn !== 1 || !S.board) return;
+      if (S.game === 'sg') { sgTap(i); return; }
+      i = R.target(S.game, S.board, i);
+      var nb = i >= 0 ? R.play(S.game, S.board, i, 1) : null;
+      if (!nb) { if (S.game === 'rv' && S.board[i] === 0) say('そこは置けないペン'); return; }
+      apply(nb, i, 1);
+    };
+    window.roomSetGame = function (g) {
+      if (!R.GAMES[g]) return;
+      try { localStorage.setItem(G_KEY, g); } catch (e) {}
+      newGame(g);
+    };
+    window.roomRetry = function () { newGame(S.game); };
+    window.roomPoke = function () {
+      var p = $('rmPen'); if (p) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; }
+      if (!S.busy) say(R.pick(R.LINES.poke.concat([R.greet(new Date().getHours())])));
+    };
+    function renderScene() {
+      var h = new Date().getHours(), slot = R.timeSlot(h);
+      var sc = $('rmScene'); if (sc) sc.classList.toggle('day', slot === 'morning' || slot === 'noon');
+      var w = $('rmWindow'); if (w) w.textContent = slot === 'morning' ? '🌅' : (slot === 'noon' ? '☀️' : (slot === 'evening' ? '🌆' : '🌙'));
+    }
+    // ペンギン将棋の駒1つ（絵文字・名前・動ける向きの点。ペンちゃんの駒は赤で逆向き）
+    function sgPieceHtml(v) {
+      var own = v >> 3, t = v & 7, pc = R.SG.PIECES[t], st = R.SG.STEPS[t], dots = '';
+      for (var k = 0; k < st.length; k++) {
+        var dr = own === 1 ? st[k][0] : -st[k][0], dc = own === 1 ? st[k][1] : -st[k][1];
+        dots += '<span class="sg-dot" style="top:' + (50 + dr * 43) + '%;left:' + (50 + dc * 43) + '%"></span>';
+      }
+      return '<span class="sg-pc ' + (own === 1 ? 'me' : 'pen') + ' t' + t + '"><span class="sg-em">' + pc.emoji + '</span>' +
+        (pc.badge ? '<span class="sg-bd">' + pc.badge + '</span>' : '') + '<span class="sg-nm">' + pc.name + '</span>' + dots + '</span>';
+    }
+    function sgHandHtml(b, c, myTurn) {
+      var hb = c === 1 ? 12 : 15, out = '<span class="lb">' + (c === 1 ? 'あなたの持ち駒' : 'ペンちゃんの持ち駒') + '</span>', any = false;
+      for (var k = 0; k < 3; k++) {
+        var n = b[hb + k]; if (!n) continue; any = true;
+        var pc = R.SG.PIECES[R.SG.HAND[k]];
+        out += '<span class="hp ' + (c === 1 ? 'me' : 'pen') + (c === 1 && S.sel === 12 + k && myTurn ? ' sel' : '') + '"' + (c === 1 ? ' data-i="' + (12 + k) + '"' : '') +
+          '><span class="sg-em">' + pc.emoji + '</span><span class="sg-nm">' + pc.name + '</span>' + (n > 1 ? '<i>' + n + '</i>' : '') + '</span>';
+      }
+      return any ? out : out + '<span>なし</span>';
+    }
+    function render() {
+      var g = S.game, b = S.board, G = R.GAMES[g];
+      document.querySelectorAll('#rmGameSeg > button').forEach(function (bt) { bt.classList.toggle('active', bt.dataset.g === g); });
+      var myTurn = S.turn === 1 && !S.over && !S.busy;
+      var hints = !myTurn ? [] : (g === 'rv' ? R.rvMoves(b, 1) : (g === 'c4' ? R.c4Moves(b) : (g === 'sg' && S.sel >= 0 ? R.sgDests(b, S.sel, 1) : [])));
+      var win = {}; (S.line || []).forEach(function (k) { win[k] = 1; });
+      var html = '', n = g === 'sg' ? 12 : b.length;
+      var lastTo = g === 'sg' ? (S.last >= 0 ? S.last & 15 : -1) : S.last, lastFrom = g === 'sg' && S.last >= 0 && (S.last >> 4) < 12 ? S.last >> 4 : -1;
+      for (var i = 0; i < n; i++) {
+        var cls = 'rm-cell' + (i === lastTo || i === lastFrom ? ' last' : '') + (win[i] ? ' win' : ''), inner = '';
+        if (g === 'sg') {
+          var isTo = hints.indexOf(i) >= 0;
+          if (isTo) cls += ' to' + (b[i] ? ' cap' : '');
+          if (i === S.sel && myTurn) cls += ' sel';
+          if (b[i]) inner = sgPieceHtml(b[i]) + (isTo ? '<span class="rm-hint" style="position:absolute"></span>' : '');
+          else if (isTo) inner = '<span class="rm-hint"></span>';
+        } else if (b[i]) inner = '<span class="rm-disc ' + (b[i] === 1 ? 'p' : 'pen') + '"></span>';
+        else if (hints.indexOf(i) >= 0) inner = '<span class="rm-hint"></span>';
+        html += '<div class="' + cls + '" data-i="' + i + '">' + inner + '</div>';
+      }
+      var bd = $('rmBoard');
+      bd.className = 'rm-board ' + g;
+      bd.style.gridTemplateColumns = 'repeat(' + G.cols + ', 1fr)';
+      bd.style.gridTemplateRows = 'repeat(' + G.rows + ', 1fr)';
+      bd.innerHTML = html;
+      var rv0 = $('roomView'); if (rv0) rv0.classList.toggle('sg-on', g === 'sg');
+      $('rmHandPen').innerHTML = g === 'sg' ? sgHandHtml(b, 2, myTurn) : '';
+      $('rmHandMe').innerHTML = g === 'sg' ? sgHandHtml(b, 1, myTurn) : '';
+      var you = g === 'c4' ? '🔴 あなた' : (g === 'sg' ? '🔵 あなた' : '⚫ あなた'), pen = g === 'c4' ? '🟡 ペンちゃん' : (g === 'sg' ? '🔴 ペンちゃん' : '⚪ ペンちゃん');
+      var left = S.over ? '<b>おしまい</b>' : (S.turn === 1 ? '<b>あなたの番</b>' : 'ペンちゃんの番');
+      var right = you + ' / ' + pen;
+      if (g === 'rv') { var c = R.rvCount(b); right = '⚫ ' + c.p + ' ・ ⚪ ' + c.pen; }
+      $('rmStatus').innerHTML = '<span>' + left + '</span><span>' + right + '</span>';
+      var sh = '<span></span><span class="hd">勝ち</span><span class="hd">負け</span><span class="hd">引分</span>';
+      Object.keys(R.GAMES).forEach(function (k) {
+        var s = stats[k];
+        sh += '<span class="nm' + (k === g ? ' cur' : '') + '">' + R.GAMES[k].name + '</span><span class="v w">' + s.w + '</span><span class="v l">' + s.l + '</span><span class="v d">' + s.d + '</span>';
+      });
+      $('rmStats').innerHTML = sh;
+    }
+    ['rmBoard', 'rmHandMe'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener('click', function (e) {
+        var c = e.target && e.target.closest ? e.target.closest('[data-i]') : null;
+        if (c) window.roomTap(Number(c.dataset.i));
+      });
+    });
+    // お部屋タブを開いたとき（switchTab から呼ぶ）
+    window.renderRoom = function () {
+      renderScene();
+      if (!S.board) { newGame(S.game); say(R.greet(new Date().getHours())); }
+      else render();
+    };
+  })();
+</script>
 <script>
   const GAS_API = 'https://script.google.com/macros/s/AKfycby_keYHDFZc5bHmRn0VB8ebnKBFnFjGTQhJAjJqneu5gOBIxleB55Edw_poVyM0fr-7/exec';
   let API_KEY = '';
@@ -633,7 +1717,7 @@
     const m = (location.hash || '').match(/(?:^#|&)k=([^&]+)/);
     if (m && m[1]) {
       API_KEY = decodeURIComponent(m[1]);
-      const tb = (location.hash || '').match(/(?:^#|&)tab=(cal|task|wx)(?:&|$)/);
+      const tb = (location.hash || '').match(/(?:^#|&)tab=(cal|task|wx|room)(?:&|$)/);
       if (tb) { try { localStorage.setItem('penchan_tab', tb[1]); } catch (e) {} }
       try { localStorage.setItem('penchan_k', API_KEY); } catch (e) {}
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
@@ -1801,18 +2885,22 @@
     curTab = t;
     document.body.classList.toggle('tasks-mode', t === 'task');
     document.body.classList.toggle('wx-mode', t === 'wx');
+    document.body.classList.toggle('room-mode', t === 'room');
     document.getElementById('tabCal').classList.toggle('active', t === 'cal');
     document.getElementById('tabTask').classList.toggle('active', t === 'task');
     document.getElementById('tabWx').classList.toggle('active', t === 'wx');
+    document.getElementById('tabRoom').classList.toggle('active', t === 'room');
     try { localStorage.setItem('penchan_tab', t); } catch (e) {}
     window.scrollTo(0, 0);
     if (t === 'task') { taskLabel(); loadTasks(); }
     else if (t === 'wx') { document.getElementById('monthLabel').textContent = '🐧 天気'; loadWxView(); }
+    else if (t === 'room') { document.getElementById('monthLabel').textContent = '🐧 ペンちゃんのお部屋'; renderRoom(); }
     else { syncTaskPills(); loadMonth(); }
     if (anim !== false && prev !== t) {
-      const ord = { cal: 0, task: 1, wx: 2 }, dir = (ord[t] || 0) > (ord[prev] || 0) ? 1 : -1;
+      const ord = { cal: 0, task: 1, wx: 2, room: 3 }, dir = (ord[t] || 0) > (ord[prev] || 0) ? 1 : -1;
       if (t === 'task') playSlideIn([document.getElementById('taskView')], dir);
       else if (t === 'wx') playSlideIn([document.getElementById('wxView')], dir);
+      else if (t === 'room') playSlideIn([document.getElementById('roomView')], dir);
       else playSlideIn([document.querySelector('.dow'), document.getElementById('grid'), document.querySelector('.panel')], dir);
     }
   }
@@ -2090,10 +3178,10 @@
   }
   var OWNER_COLOR = { both: '#f57c00', yuki: '#1e88e5', miki: '#e91e63' };
   setupSwitchSlider(document.querySelector('.tabs'),
-    () => [document.getElementById('tabCal'), document.getElementById('tabTask'), document.getElementById('tabWx')],
-    () => curTab === 'cal' ? 0 : (curTab === 'wx' ? 2 : 1),
+    () => [document.getElementById('tabCal'), document.getElementById('tabTask'), document.getElementById('tabWx'), document.getElementById('tabRoom')],
+    () => curTab === 'cal' ? 0 : (curTab === 'wx' ? 2 : (curTab === 'room' ? 3 : 1)),
     () => '#34405a',
-    i => { if (i === 2) { if (curTab !== 'wx') switchTab('wx'); } else goPage(i === 0 ? 0 : 1 + OWNER_PAGES.indexOf(taskOwner)); });
+    i => { if (i === 3) { if (curTab !== 'room') switchTab('room'); } else if (i === 2) { if (curTab !== 'wx') switchTab('wx'); } else goPage(i === 0 ? 0 : 1 + OWNER_PAGES.indexOf(taskOwner)); });
   setupSwitchSlider(document.getElementById('wxLocSeg'),
     () => Array.from(document.querySelectorAll('#wxLocSeg > button')),
     () => WX_LOC_KEYS.indexOf(wxLoc),
@@ -2621,7 +3709,7 @@
       armed = pulling = ready = false;
       if (e.touches.length !== 1 || window.scrollY > 2) return;
       if (document.querySelector('.modal-bg.open, .confirm-bg.open')) return;
-      if (e.target && e.target.closest('.tabs, #tOwnerSeg, input, select, textarea')) return;
+      if (e.target && e.target.closest('.tabs, #tOwnerSeg, #rmBoard, input, select, textarea')) return;
       sx = e.touches[0].clientX; sy = e.touches[0].clientY; armed = true;
     }, { passive: true });
     window.addEventListener('touchmove', e => {
@@ -2670,7 +3758,7 @@
   })();
   try { const o = localStorage.getItem('penchan_owner'); if (OWNER_PAGES.indexOf(o) >= 0) setTaskOwner(o, false); } catch (e) {}
   try { const c = JSON.parse(localStorage.getItem(TASK_CACHE) || 'null'); if (Array.isArray(c)) { tasks = c; updateBadge(); } } catch (e) {}
-  try { const lt = localStorage.getItem('penchan_tab'); if (lt === 'task' || lt === 'wx') switchTab(lt, false); } catch (e) {}
+  try { const lt = localStorage.getItem('penchan_tab'); if (lt === 'task' || lt === 'wx' || lt === 'room') switchTab(lt, false); } catch (e) {}
   try { const c = JSON.parse(localStorage.getItem(WEATHER_KEY) || 'null'); if (c && c.days && (c.loc || 'tokyo') === wxLoc) { weatherCache = c; renderWeatherBar(); if (curTab === 'cal') renderGrid(); } } catch (e) {}
   setTimeout(() => loadWeather(false), 1200);
 </script>
