@@ -174,6 +174,8 @@
   .wx-seg { width: 100%; margin-bottom: 12px; background: #1a2030; }
   .wx-seg button { flex: 1; padding: 7px 4px; font-size: 14px; }
   .wx-seg button.active { background: #34405a; color: #fff; }
+  /* ゲーム切替の「コネクトフォー」(7文字)だけ1行に収める。幅 = (画面 - お部屋の左右余白24 - 枠4 - すき間6) / 4 - 左右余白2 を7文字で割った大きさ（最大14px） */
+  #rmGameSeg button[data-g="c4"] { min-width: 0; padding-left: 1px; padding-right: 1px; white-space: nowrap; overflow: hidden; letter-spacing: -.02em; font-size: min(14px, calc(((100vw - 34px) / 4 - 2px) / 7)); }
   .wx-card { background: #1a2030; border-radius: 16px; padding: 14px; margin-bottom: 12px; }
   .wx-now { display: flex; align-items: center; gap: 12px; }
   .wx-now-ico { font-size: 40px; line-height: 1; }
@@ -468,8 +470,15 @@
   /* 動かすときの分身（body 直下に fixed で置いて元のマス → 先のマスへ滑らせる） */
   .sg-ghost { position: fixed !important; z-index: 60; margin: 0 !important; pointer-events: none; transform-origin: 50% 50%; will-change: left, top, width, height, transform, opacity; }
   .sg-ghost i { display: none; }
-  .sg-help { display: none; max-width: 330px; margin: 4px auto 0; font-size: 11px; color: #8b96a9; line-height: 1.5; }
-  .sg-on .sg-help { display: block; }
+  /* ルール（全ゲーム共通。要点だけ） */
+  .rm-help { max-width: 420px; margin: 10px auto 0; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.05); font-size: 12px; color: #b7c0d0; line-height: 1.55; }
+  .rm-help .hd { display: block; font-size: 11px; font-weight: 700; color: #8b96a9; margin-bottom: 2px; }
+  .rm-help .ln { display: block; padding-left: 1em; text-indent: -1em; }
+  /* 対局中のペンちゃんのひとこと（盤のすぐ上。スクロールしなくても盤と一緒に見える） */
+  .rm-talk { display: flex; align-items: center; gap: 8px; max-width: 420px; min-height: 42px; margin: 0 auto 8px; }
+  .rm-talk-ic { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #2a3c5c; display: flex; align-items: center; justify-content: center; font-size: 18px; line-height: 1; }
+  .rm-talk-tx { flex: 1; min-width: 0; background: #eef4fb; color: #131824; font-size: 13px; font-weight: 600; line-height: 1.4; padding: 6px 10px; border-radius: 3px 12px 12px 12px; box-shadow: 0 2px 6px rgba(0,0,0,.25); word-break: break-all; }
+  .rm-talk-tx.pop { animation: rmPop .25s cubic-bezier(.22,1,.36,1); }
   #rmGameSeg button { padding: 7px 2px; font-size: 13px; line-height: 1.25; }
   .rm-cell.win { background: rgba(255,214,102,.28) !important; }
   .rm-board.gm .rm-cell.win .rm-disc { box-shadow: 0 0 0 3px rgba(255,214,102,.85); }
@@ -591,10 +600,11 @@
   </div>
   <div class="seg wx-seg" id="rmGameSeg"><button type="button" data-g="rv" onclick="roomSetGame('rv')">リバーシ</button><button type="button" data-g="gm" onclick="roomSetGame('gm')">五目並べ</button><button type="button" data-g="c4" onclick="roomSetGame('c4')">コネクトフォー</button><button type="button" data-g="sg" onclick="roomSetGame('sg')">ペンギン将棋</button></div>
   <div class="rm-status" id="rmStatus"></div>
+  <div class="rm-talk" id="rmTalk" aria-live="polite"><span class="rm-talk-ic" aria-hidden="true">🐧</span><span class="rm-talk-tx" id="rmTalkTx">いっしょに遊ぶペン</span></div>
   <div class="sg-hand" id="rmHandPen"></div>
   <div class="rm-board" id="rmBoard"></div>
   <div class="sg-hand" id="rmHandMe"></div>
-  <div class="sg-help" id="rmHelp">枠も帯も白で帯が下の駒があなた（下から上へ進む）、枠が青で帯が上の青っぽい駒がペンちゃん。駒は王冠のコウテイ、ジェンツー、アデリー、ヒナ、キング（ヒナが奥まで行くと成る）。ふちの点の向きに1マス動けるペン。駒をタップ → 白い点のマスをタップ。取った駒は持ち駒になって、空いているマスに打てるペン。コウテイを取るか、コウテイが奥まで行って取られなければ勝ち。</div>
+  <div class="rm-help" id="rmHelp"></div>
   <div class="rm-actions"><button type="button" class="rm-retry" onclick="roomRetry()">もう一回</button></div>
   <div class="wx-sec">対戦成績</div>
   <div class="rm-stats" id="rmStats"></div>
@@ -1533,12 +1543,135 @@
         stuck: '動けなくなったペン', rep: '同じ局面が3回で引き分けペン', long: '長くなったから引き分けペン',
         check: ['コウテイがねらわれてるペン', 'コウテイあぶないペン']
       },
-      w: ['まけたペン…次は負けないペン', 'つよいペン！もう一回やるペン', 'くやしいペン…'],
-      l: ['ペンちゃんの勝ちペン！', 'やったペン！', 'まだまだペンね'],
-      d: ['引き分けペン', 'いい勝負だったペン'],
-      think: ['うーん…', '考え中ペン…', 'ここかなペン…'],
+      w: ['まけたペン…次は負けないペン', 'つよいペン！もう一回やるペン', 'くやしいペン…', 'やられたペン…お見事ペン', 'ぐぬぬ…もう一回ペン！'],
+      l: ['ペンちゃんの勝ちペン！', 'やったペン！', 'まだまだペンね', 'ペンちゃん絶好調ペン！', 'ふふん、いただきペン'],
+      d: ['引き分けペン', 'いい勝負だったペン', '互角だったペンね'],
       poke: ['なにペン？', 'くすぐったいペン', 'あそぼペン']
     };
+
+    // ---------- ルール（要点だけ） ----------
+    var RULES = {
+      rv: ['白があなた、青がペンちゃん', '相手の石をはさめる所に置くと、はさんだ石が自分の色になる', '置ける所は点で表示。置けないときはパス', '盤が埋まったとき、石が多いほうの勝ち'],
+      gm: ['白があなた、青がペンちゃん。交互に1つずつ置く', '縦・横・ななめに5つ並べたら勝ち'],
+      c4: ['白があなた、青がペンちゃん', '列をタップすると、いちばん下まで落ちる', '縦・横・ななめに4つ並べたら勝ち'],
+      sg: ['白い駒（下側）があなた', '駒をタップ → 白い点のマスへ。ふちの点の向きに1マス動ける', '取った駒は持ち駒。空いたマスに打てる', 'コウテイを取るか、自分のコウテイが奥まで行けば勝ち']
+    };
+
+    // ---------- 対局中のひとこと（手のたび・局面に応じて） ----------
+    // {n} は駒の名前に置きかえる。you＝あなたが指した直後、pen＝ペンちゃんが指した直後
+    var TALK = {
+      you: ['なるほどペン', 'そう来たペンね', 'ふむふむペン', 'むむっペン', 'そこペンか…', 'ちょっと考えるペン…', 'いい手かもペン', 'ドキッとしたペン', 'うーん、どうしようペン', 'その手は読んでたペン（たぶん）'],
+      pen: ['ここにするペン', 'えいっペン', 'これでどうペン？', 'じっくり考えたペン', 'ここが気になってたペン', 'さあ、あなたの番ペン', 'どうぞペン', 'ふふ、どうするペン？', 'よし、ここペン', 'つぎどうぞペン'],
+      open: ['のんびりいくペン', '序盤は大事ペン', 'まずはお手並み拝見ペン', 'よろしくお願いしますペン'],
+      late: ['そろそろ終盤ペン', '最後まで気が抜けないペン', 'ドキドキしてきたペン'],
+      rv: {
+        youCorner: ['角を取られたペン…！', 'うわー、角ペン…', 'そこは角ペン…いたいペン'],
+        penCorner: ['角いただきペン！', 'ふふ、角はもらったペン', '角は落ち着くペン～'],
+        youMany: ['いっぱい返されたペン…', 'ひっくり返りすぎペン！', 'ごっそり持っていかれたペン'],
+        penMany: ['ごそっと返すペン！', 'まとめて返すペン～', 'たくさん返せたペン'],
+        youX: ['そこ、角のとなりペンよ？', 'おっと、そこは危ないかもペン'],
+        penLead: ['ペンちゃん優勢ペン', 'いい調子ペン～', '青が多いペンね'],
+        youLead: ['白が多いペン…がんばるペン', '数では負けてるペン…', 'まだ逆転できるペン！']
+      },
+      gm: {
+        youFour: ['あぶないペン！4つ並んでるペン', 'うわっ、リーチペン！', 'それはまずいペン…止めなきゃ'],
+        youThree: ['3つ並んだペン…見てるペン', 'おっと、3つペンね', 'ねらってるペン？'],
+        youBlock: ['止められたペン…', 'よく見てるペン', 'ちぇっ、ばれてたペン'],
+        penBlock: ['止めたペン！', 'ここは通さないペン', 'あぶなかったペン～'],
+        penFour: ['4つ並んだペン。止められるペン？', 'リーチペン！', 'あと1つペン～'],
+        penThree: ['3つ並べたペン', 'ペンちゃんもねらってるペン', 'じわじわいくペン']
+      },
+      c4: {
+        youReach: ['あぶないペン！そこは止めるペン', 'リーチされたペン…', 'あと1つで4つペン…こわいペン'],
+        youBlock: ['止められたペン…', 'よく見てるペン', 'ばれちゃったペン'],
+        youCenter: ['真ん中ペンね。わかってるペン', '真ん中は強いペン'],
+        penBlock: ['止めたペン！', 'そこは通さないペン', 'セーフペン～'],
+        penReach: ['ペンちゃんリーチペン！', 'あと1つで4つペン', 'ここ、気をつけてペン']
+      },
+      sg: {
+        youCap: ['{n}を取られたペン…', '{n}がつかまったペン！', 'あっ、{n}が…しょんぼりペン'],
+        penCap: ['{n}いただきペン！', '{n}もらったペン', '{n}つかまえたペン～'],
+        youDrop: ['{n}を打ってきたペン', '持ち駒を使ったペンね', 'そこに{n}ペンか…'],
+        penDrop: ['{n}を打つペン', 'ここに{n}ペン', '持ち駒の{n}、出番ペン'],
+        youProm: ['ヒナがキングに成ったペン…！', 'キングに成っちゃったペン'],
+        penProm: ['ヒナがキングに成ったペン！', 'ペンちゃんのヒナ、成長したペン'],
+        youCheck: ['ひえっ、コウテイがあぶないペン', 'ペンちゃんのコウテイがねらわれてるペン…'],
+        penCheck: ['コウテイがねらわれてるペン', 'コウテイあぶないペン', 'コウテイ、逃げたほうがいいペン']
+      }
+    };
+    var RV_CORNER = { 0: 1, 7: 1, 56: 1, 63: 1 }, RV_X = { 9: 0, 14: 7, 49: 56, 54: 63 };
+    function stones(b, n) { var k = 0; for (var i = 0; i < n; i++) if (b[i]) k++; return k; }
+    function gmOpen3(b, i, c) { for (var d = 0; d < 4; d++) { var r = gmRun(b, i, c, GM_DIRS[d][0], GM_DIRS[d][1]); if (r.n === 3 && r.open === 2) return true; } return false; }
+    function c4WinCells(b, c) { return c4Moves(b).filter(function (i) { return c4IsWin(b, i, c); }); }
+    // c が m を指して b0 → b1 になったときの局面の種類（大事な順）。戻り値はキーの配列（'rv.youCorner' など。最後は 'you' / 'pen'）
+    function talkKeys(g, b0, b1, m, c) {
+      var me = c === P, w = me ? 'you' : 'pen', k = [];
+      if (g === 'rv') {
+        var fl = 0; for (var i = 0; i < 64; i++) if (i !== m && b0[i] && b0[i] !== b1[i]) fl++;
+        var n = rvCount(b1), em = 64 - n.p - n.pen;
+        if (RV_CORNER[m]) k.push('rv.' + w + 'Corner');
+        if (me && RV_X[m] !== undefined && !b1[RV_X[m]]) k.push('rv.youX');
+        if (fl >= 5) k.push('rv.' + w + 'Many');
+        if (em <= 24 && n.pen - n.p >= 8) k.push('rv.penLead');
+        if (em <= 24 && n.p - n.pen >= 8) k.push('rv.youLead');
+        if (em <= 10) k.push('late');
+        if (em >= 54) k.push('open');
+      } else if (g === 'gm') {
+        if (me) {
+          if (gmScan(b1, P).mw.length) k.push('gm.youFour');
+          if (gmScan(b0, P).ow.indexOf(m) >= 0) k.push('gm.youBlock');
+          if (gmOpen3(b1, m, P)) k.push('gm.youThree');
+        } else {
+          if (gmScan(b0, PEN).ow.indexOf(m) >= 0) k.push('gm.penBlock');
+          if (gmScan(b1, PEN).mw.length) k.push('gm.penFour');
+          if (gmOpen3(b1, m, PEN)) k.push('gm.penThree');
+        }
+        if (stones(b1, b1.length) <= 4) k.push('open');
+      } else if (g === 'c4') {
+        if (me) {
+          if (c4WinCells(b1, P).length) k.push('c4.youReach');
+          if (c4WinCells(b0, PEN).indexOf(m) >= 0) k.push('c4.youBlock');
+          if (m % CW === 3 && stones(b1, b1.length) <= 6) k.push('c4.youCenter');
+        } else {
+          if (c4WinCells(b0, P).indexOf(m) >= 0) k.push('c4.penBlock');
+          if (c4WinCells(b1, PEN).length) k.push('c4.penReach');
+        }
+        if (stones(b1, b1.length) <= 3) k.push('open');
+        if (stones(b1, b1.length) >= 34) k.push('late');
+      } else if (g === 'sg') {
+        var f = m >> 4, t = m & 15, ko = sgKingAt(b1, 3 - c);
+        var check = ko >= 0 && sgAttacked(b1, ko, c), cap = f < 12 && b0[t] && (b0[t] >> 3) !== c;
+        var prom = f < 12 && (b0[f] & 7) === SG_P && (b1[t] & 7) === SG_G;
+        if (!me && check) k.push('sg.penCheck');
+        if (prom) k.push('sg.' + w + 'Prom');
+        if (cap) k.push('sg.' + w + 'Cap:' + SG_PIECES[b0[t] & 7].name);
+        if (f >= 12) k.push('sg.' + w + 'Drop:' + SG_PIECES[SG_HT[f - 12]].name);
+        if (me && check) k.push('sg.youCheck');
+      }
+      k.push(w);
+      return k;
+    }
+    function talkPool(key) {
+      var nm = '', c = key.indexOf(':');
+      if (c >= 0) { nm = key.slice(c + 1); key = key.slice(0, c); }
+      var p = key.split('.'), arr = p.length > 1 ? TALK[p[0]][p[1]] : TALK[key];
+      return (arr || []).map(function (s) { return s.replace(/\{n\}/g, nm); });
+    }
+    // ひとことを選ぶ：いちばん大事な局面から、最近言ったセリフ（recent）を避けて選ぶ
+    function talk(g, b0, b1, m, c, rng, recent) {
+      var keys = talkKeys(g, b0, b1, m, c), rc = recent || [];
+      for (var j = 0; j < keys.length; j++) {
+        var pool = talkPool(keys[j]);
+        // 'open' / 'late' はふつうのセリフと混ぜる（毎回同じ種類にならないように）
+        if (keys[j] === 'open' || keys[j] === 'late') pool = pool.concat(talkPool(keys[keys.length - 1]));
+        var fresh = pool.filter(function (s) { return rc.indexOf(s) < 0; });
+        if (fresh.length) return pick(fresh, rng);
+        if (keys[j].indexOf('.') >= 0) break;               // 大事な局面（リーチ・角など）は、ふつうのセリフに逃げない
+      }
+      var top = talkPool(keys[Math.min(j, keys.length - 1)]), last = rc[rc.length - 1];
+      var alt = top.filter(function (s) { return s !== last; });
+      return pick(alt.length ? alt : top, rng);
+    }
     function timeSlot(h) { return (h >= 5 && h < 11) ? 'morning' : (h >= 11 && h < 17) ? 'noon' : (h >= 17 && h < 22) ? 'evening' : 'night'; }
     function pick(arr, rng) { return arr[Math.floor((rng || Math.random)() * arr.length)]; }
     function greet(h, rng) { return pick(GREET[timeSlot(h)], rng); }
@@ -1552,7 +1685,8 @@
       sgInit: sgInit, sgMoves: sgMoves, sgDests: sgDests, sgPlay: sgPlay, sgStep: sgStep, sgAttacked: sgAttacked, sgKingAt: sgKingAt, sgGoal: sgGoal, sgKey: sgKey, sgEval: sgEval, sgAI: sgAI,
       init: init, play: play, target: target, step: step, ai: ai,
       statsEmpty: statsEmpty, statsNorm: statsNorm, statsAdd: statsAdd, resultOf: resultOf,
-      GREET: GREET, LINES: LINES, timeSlot: timeSlot, pick: pick, greet: greet
+      GREET: GREET, LINES: LINES, timeSlot: timeSlot, pick: pick, greet: greet,
+      RULES: RULES, TALK: TALK, talkKeys: talkKeys, talkPool: talkPool, talk: talk
     };
   })();
 </script>
@@ -1562,15 +1696,20 @@
   // ============================================================
   (function () {
     var R = PenRoom, ST_KEY = 'penchan_room_stats_v1', G_KEY = 'penchan_room_game';
-    var S = { game: 'rv', board: null, turn: 1, over: false, busy: false, last: -1, line: null, timer: 0, sel: -1, hist: {}, ply: 0, anim: false, fx: null };
+    var S = { game: 'rv', board: null, turn: 1, over: false, busy: false, last: -1, line: null, timer: 0, sel: -1, hist: {}, ply: 0, anim: false, fx: null, recent: [] };
     var stats = R.statsEmpty();
     try { stats = R.statsNorm(JSON.parse(localStorage.getItem(ST_KEY) || 'null')); } catch (e) {}
     try { var g0 = localStorage.getItem(G_KEY); if (R.GAMES[g0]) S.game = g0; } catch (e) {}
     function $(id) { return document.getElementById(id); }
+    function popText(el, t) { if (!el) return; el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    // 対局中のひとこと：盤のすぐ上（rmTalkTx）に出す。最近のセリフを覚えておいて同じ文の繰り返しを避ける
     function say(t) {
-      var el = $('rmSay'); if (!el) return;
-      el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+      popText($('rmTalkTx'), t);
+      S.recent.push(t); if (S.recent.length > 8) S.recent.shift();
     }
+    // 部屋のペンちゃんの吹き出し（あいさつ・つつく・勝敗）
+    function bubble(t) { popText($('rmSay'), t); }
+    function comment(b0, b1, m, c) { say(R.talk(S.game, b0, b1, m, c, Math.random, S.recent)); }
     function newGame(g) {
       clearTimeout(S.timer); sgAnimStop();
       if (g) S.game = g;
@@ -1592,7 +1731,7 @@
         if (res.reason === 'stuck') why = r === 'w' ? L.stuck : 'もう動けないペン？';
         if (why) t = why + ' ' + t;
       }
-      say(t);
+      say(t); bubble(t);
     }
     // ---------- ペンギン将棋の駒の動き（分身を body に fixed で置いて滑らせる。盤の再描画とは独立） ----------
     // 本番のブラウザだけで動く。getBoundingClientRect / animate が無い環境（テスト）や「視差効果を減らす」設定では即完了
@@ -1710,7 +1849,7 @@
       ANIM.tm = setTimeout(end, ms + 250);   // 非表示のタブなどで onfinish が来なくても必ず戻す
     }
     function apply(nb, i, c) {
-      var pre = sgAnimPrep(i, c), fx = discFx(S.board, nb, i, c);
+      var pre = sgAnimPrep(i, c), fx = discFx(S.board, nb, i, c), b0 = S.board;
       S.board = nb; S.last = i; S.fx = fx;
       var res = R.step(S.game, nb, i, c);
       if (!res.over && S.game === 'sg') {                     // 千日手（同じ局面3回）と長すぎる対局は引き分け
@@ -1721,10 +1860,10 @@
       if (res.over) { finish(res); render(); sgAnimRun(pre); discFxRun(fx); return; }
       S.turn = res.next;
       if (res.pass) say(res.next === 1 ? 'ペンちゃんは置ける所がないペン。もう一回どうぞペン' : '置ける所がないからパスペン');
+      else comment(b0, nb, i, c);                             // 手のたびに局面に応じたひとこと
       render(); sgAnimRun(pre); discFxRun(fx);
       if (S.turn === 2) {
         S.busy = true;
-        if (!res.pass) say(R.pick(R.LINES.think));
         S.timer = setTimeout(penMove, Math.max(res.pass ? 1100 : 520, fx ? fx.ms + 150 : 0));   // あなたの石が落ち着いてから
       }
     }
@@ -1734,10 +1873,6 @@
       S.busy = false;
       if (!nb) { S.turn = 1; render(); return; }
       apply(nb, i, 2);
-      if (!S.over && S.turn === 1) {
-        var k1 = S.game === 'sg' ? R.sgKingAt(S.board, 1) : -1;
-        say(k1 >= 0 && R.sgAttacked(S.board, k1, 2) ? R.pick(R.LINES.sg.check) : R.pick(['どうぞペン', 'あなたの番ペン', 'つぎどうぞペン']));
-      }
     }
     // ペンギン将棋のタップ：i = 盤のマス 0..11、持ち駒 12..14
     function sgTap(i) {
@@ -1770,7 +1905,7 @@
     window.roomRetry = function () { newGame(S.game); };
     window.roomPoke = function () {
       var p = $('rmPen'); if (p) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; }
-      if (!S.busy) say(R.pick(R.LINES.poke.concat([R.greet(new Date().getHours())])));
+      if (!S.busy) bubble(R.pick(R.LINES.poke.concat([R.greet(new Date().getHours())])));
     };
     function renderScene() {
       var h = new Date().getHours(), slot = R.timeSlot(h);
@@ -1832,6 +1967,7 @@
       var rv0 = $('roomView'); if (rv0) rv0.classList.toggle('sg-on', g === 'sg');
       $('rmHandPen').innerHTML = g === 'sg' ? sgHandHtml(b, 2, myTurn) : '';
       $('rmHandMe').innerHTML = g === 'sg' ? sgHandHtml(b, 1, myTurn) : '';
+      $('rmHelp').innerHTML = '<span class="hd">' + G.name + 'のルール</span>' + R.RULES[g].map(function (s) { return '<span class="ln">・' + s + '</span>'; }).join('');
       var left = S.over ? '<b>おしまい</b>' : (S.turn === 1 ? '<b>あなたの番</b>' : 'ペンちゃんの番');
       var right = '⚪ あなた / 🔵 ペンちゃん';                 // 全ゲーム共通：あなた＝白、ペンちゃん＝青
       if (g === 'rv') { var c = R.rvCount(b); right = '⚪ あなた ' + c.p + ' ・ 🔵 ペンちゃん ' + c.pen; }
@@ -1853,7 +1989,7 @@
     // お部屋タブを開いたとき（switchTab から呼ぶ）
     window.renderRoom = function () {
       renderScene();
-      if (!S.board) { newGame(S.game); say(R.greet(new Date().getHours())); }
+      if (!S.board) { newGame(S.game); bubble(R.greet(new Date().getHours())); }
       else render();
     };
   })();
