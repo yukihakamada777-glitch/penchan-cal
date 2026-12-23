@@ -492,6 +492,10 @@
   .rm-stats .v { text-align: right; font-weight: 700; }
   .rm-stats .w { color: #6bc5ff; } .rm-stats .l { color: #ff9a7a; } .rm-stats .d { color: #b7c0d0; }
   @media (prefers-reduced-motion: reduce) { .rm-snow { display: none; } .rm-pen { animation: none; } }
+  /* 狭い画面だけ（通常幅の見た目は変えない）。「ペンギン将棋」(6文字)は約362px未満で「ペンギン将／棋」に割れるので1行に収める（最大13px＝通常と同じ） */
+  @media (max-width: 380px) { #rmGameSeg button[data-g="sg"] { min-width: 0; padding-left: 1px; padding-right: 1px; white-space: nowrap; overflow: hidden; letter-spacing: -.02em; font-size: min(13px, calc(((100vw - 34px) / 4 - 2px) / 6)); } }
+  /* 320〜360px：リバーシの「ペンちゃんの番」と石数が1行に収まらず状態表示が2行に跳ねる／20字のひとことが2行になり盤が上下に動くのを防ぐ */
+  @media (max-width: 360px) { .rm-status { font-size: 12px; } .rm-status > span { white-space: nowrap; } .rm-talk { min-height: 50px; } }
 </style>
 </head>
 <body>
@@ -1551,10 +1555,10 @@
 
     // ---------- ルール（要点だけ） ----------
     var RULES = {
-      rv: ['白があなた、青がペンちゃん', '相手の石をはさめる所に置くと、はさんだ石が自分の色になる', '置ける所は点で表示。置けないときはパス', '盤が埋まったとき、石が多いほうの勝ち'],
+      rv: ['白があなた、青がペンちゃん', '相手の石をはさめる所に置くと、はさんだ石が自分の色になる', '置ける所は点で表示。置けないときはパス', 'どちらも置けなくなったら、石が多いほうの勝ち'],
       gm: ['白があなた、青がペンちゃん。交互に1つずつ置く', '縦・横・ななめに5つ並べたら勝ち'],
       c4: ['白があなた、青がペンちゃん', '列をタップすると、いちばん下まで落ちる', '縦・横・ななめに4つ並べたら勝ち'],
-      sg: ['白い駒（下側）があなた', '駒をタップ → 白い点のマスへ。ふちの点の向きに1マス動ける', '取った駒は持ち駒。空いたマスに打てる', 'コウテイを取るか、自分のコウテイが奥まで行けば勝ち']
+      sg: ['白い駒（下側）があなた', '駒をタップ → 白い点のマスへ。ふちの点の向きに1マス動ける', '取った駒は持ち駒。空いたマスに打てる', 'コウテイを取るか、自分のコウテイが奥まで行き取られなければ勝ち']
     };
 
     // ---------- 対局中のひとこと（手のたび・局面に応じて） ----------
@@ -1696,7 +1700,9 @@
   // ============================================================
   (function () {
     var R = PenRoom, ST_KEY = 'penchan_room_stats_v1', G_KEY = 'penchan_room_game';
-    var S = { game: 'rv', board: null, turn: 1, over: false, busy: false, last: -1, line: null, timer: 0, sel: -1, hist: {}, ply: 0, anim: false, fx: null, recent: [] };
+    var S = { game: 'rv', board: null, turn: 1, over: false, busy: false, last: -1, line: null, timer: 0, sel: -1, hist: {}, ply: 0, anim: false, fx: null, recent: [], saidAt: 0 };
+    // あなたの手へのひとことを読む時間（ミリ秒）。ペンちゃんの手（とそのひとこと）は、ひとことを出してからこれだけ待って出す
+    var READ_MS = 1150;
     var stats = R.statsEmpty();
     try { stats = R.statsNorm(JSON.parse(localStorage.getItem(ST_KEY) || 'null')); } catch (e) {}
     try { var g0 = localStorage.getItem(G_KEY); if (R.GAMES[g0]) S.game = g0; } catch (e) {}
@@ -1705,6 +1711,7 @@
     // 対局中のひとこと：盤のすぐ上（rmTalkTx）に出す。最近のセリフを覚えておいて同じ文の繰り返しを避ける
     function say(t) {
       popText($('rmTalkTx'), t);
+      S.saidAt = Date.now();
       S.recent.push(t); if (S.recent.length > 8) S.recent.shift();
     }
     // 部屋のペンちゃんの吹き出し（あいさつ・つつく・勝敗）
@@ -1869,7 +1876,16 @@
     }
     function penMove() {
       if (S.over || S.turn !== 2) { S.busy = false; return; }
-      var i = R.ai(S.game, S.board, 2, S.game === 'sg' ? { hist: S.hist } : undefined), nb = i >= 0 ? R.play(S.game, S.board, i, 2) : null;
+      var b0 = S.board, i = R.ai(S.game, b0, 2, S.game === 'sg' ? { hist: S.hist } : undefined);
+      // 読みが早く終わっても、あなたの手へのひとことが READ_MS 読めるまでは指さない（考える時間込みで待つので、普段のテンポはほぼ同じ）
+      var wait = READ_MS - (Date.now() - S.saidAt);
+      if (wait > 0) { S.timer = setTimeout(function () { penPlay(b0, i); }, wait); return; }
+      penPlay(b0, i);
+    }
+    function penPlay(b0, i) {
+      if (S.board !== b0) return;                             // 待っている間にゲーム切替・もう一回をした（古い手は捨てる）
+      if (S.over || S.turn !== 2) { S.busy = false; return; }
+      var nb = i >= 0 ? R.play(S.game, b0, i, 2) : null;
       S.busy = false;
       if (!nb) { S.turn = 1; render(); return; }
       apply(nb, i, 2);
